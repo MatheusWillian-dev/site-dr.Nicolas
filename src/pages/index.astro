@@ -1,0 +1,14 @@
+---
+import { profissional } from "../data/profissional";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+	title={`${profissional.nome}, ${profissional.profissao.toLowerCase()}`}
+	description={`Site de ${profissional.nome}, ${profissional.profissao.toLowerCase()}, ${profissional.cro}. Em construção.`}
+>
+	<main>
+		<h1>{profissional.nome}</h1>
+		<p>Site em construção.</p>
+	</main>
+</Base>
