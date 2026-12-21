@@ -20,7 +20,7 @@ Bordas e divisórias usam o token `--color-borda`: azul-petróleo com transparê
 
 O prefixo `--color-` é o que faz o Tailwind v4 gerar as classes (`bg-base`, `text-secundaria`). A paleta padrão do Tailwind foi tirada (`--color-*: initial`): só estas cores geram classes. Fora de `src/styles/`, nenhuma cor é escrita em HEX, e um teste confere isso. A cor do navegador (`theme-color`) e o favicon usam o azul-petróleo; o favicon é gerado por `src/pages/favicon.svg.ts` a partir da paleta.
 
-**PROPOSTA** da IA, até o dono aprovar: o desenho do favicon é o arco do selo do hero, em champanhe, sobre um quadrado azul-petróleo de cantos arredondados.
+O desenho do favicon é o da decisão 22.
 
 ## 2. Contraste
 

@@ -26,6 +26,7 @@ Fontes: o documento do plano (seção "Decisões tomadas em 14/12/2026") e o arq
 | 19  | Vulnerabilidades aceitas      | As 4 falhas moderadas do `npm audit` em `css-what` (via `svgo`, dependência do Astro) ficam aceitas (21/12/2026): só rodam no build, sobre SVGs do próprio projeto. Não usar `npm audit fix --force`, que rebaixa o Astro para a versão 5. Revisar a cada atualização do Astro                  |
 | 20  | Contato                       | O único contato do site é o WhatsApp do Dr. Nada de link `tel:` nem `mailto:`. Era regra fixa desta lista desde 14/12/2026; ganhou número em 21/12/2026                                                                                                                                         |
 | 21  | Indexação                     | O site sai com `noindex` até haver aprovação escrita do Dr. e do CRO. Era regra fixa desta lista desde 14/12/2026; ganhou número em 21/12/2026                                                                                                                                                  |
+| 22  | Favicon                       | Monograma "N" em Fraunces 500, champanhe sobre quadrado azul-petróleo de cantos arredondados. Escolhido pelo dono em 21/12/2026 entre 5 modelos; substitui o arco proposto pela IA                                                                                                              |
 
 ## Onde ficam as outras regras
 
