@@ -1,9 +1,35 @@
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
+
+// As fontes saem dos pacotes do Fontsource instalados em node_modules, nunca de CDN (decisão 3).
+// `remote: false` impede o provider de buscar qualquer arquivo na internet.
+const fontsource = fontProviders.npm({ remote: false });
 
 // Site estático. O endereço final (`site`) entra na fase 8, junto com o domínio.
 export default defineConfig({
 	output: "static",
+	fonts: [
+		{
+			provider: fontsource,
+			name: "Fraunces",
+			cssVariable: "--font-fraunces",
+			weights: [500],
+			styles: ["normal"],
+			subsets: ["latin"],
+			fallbacks: ["Georgia", "serif"],
+			options: { package: "@fontsource/fraunces" },
+		},
+		{
+			provider: fontsource,
+			name: "Inter",
+			cssVariable: "--font-inter",
+			weights: [400, 500],
+			styles: ["normal"],
+			subsets: ["latin"],
+			fallbacks: ["system-ui", "Segoe UI", "sans-serif"],
+			options: { package: "@fontsource/inter" },
+		},
+	],
 	vite: {
 		plugins: [tailwindcss()],
 	},

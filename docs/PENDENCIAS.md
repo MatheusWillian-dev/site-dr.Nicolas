@@ -6,21 +6,22 @@ Situação em 21/12/2026. O que falta para terminar e publicar o site. Quando um
 
 Toda fase só começa por ordem expressa do dono (`AGENTS.md`). Ela termina quando cumpre o critério de aceite do plano, com `npm run verify` verde.
 
-| Fase                 | Objetivo                                                                       | Situação                                                                  | Depende de                                                    |
-| -------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 0. Planejamento      | Plano, auditoria e decisões                                                    | Feita                                                                     | —                                                             |
-| 1. Repositório novo  | Base do zero: Astro, TypeScript, Tailwind, testes, CI                          | Feita (`main`). A IA não conferiu o CI no GitHub: o repositório é privado | —                                                             |
-| 2. Regras para IA    | `AGENTS.md`, `CLAUDE.md`, documentos de `docs/`, `.claude/`                    | Em andamento                                                              | —                                                             |
-| 3. Fundação visual   | Tokens, fontes, favicon, teste dos pares de cor proibidos                      | Não começou                                                               | Fase 2                                                        |
-| 4. Interatividade    | Menu, barra fixa, abertura do hero, efeito 3D (three.js ou CSS)                | Não começou                                                               | Fase 3; efeito 3D (seção 2)                                   |
-| 5. Seções e conteúdo | Todas as seções do design, modo de publicação `SITE_RELEASE=1`                 | Não começou                                                               | Fase 4. Os textos que o Dr. não validou entram com `PENDENTE` |
-| 6. Otimização        | Lighthouse no CI, CSP, cabeçalhos, `robots.txt`, WebKit                        | Não começou                                                               | Fase 5                                                        |
-| 7. Revisão final     | Aval do Dr., do CRO-SP e do advogado; teste em celular real                    | Não começou                                                               | Fase 6; seções 3 e 4                                          |
-| 8. Publicação        | Domínio, deploy na Cloudflare, sitemap, JSON-LD, `llms.txt`, tirar o `noindex` | Não começou                                                               | Fase 7; domínio (seção 2)                                     |
+| Fase                 | Objetivo                                                                       | Situação                                            | Depende de                                                    |
+| -------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------- |
+| 0. Planejamento      | Plano, auditoria e decisões                                                    | Feita                                               | —                                                             |
+| 1. Repositório novo  | Base do zero: Astro, TypeScript, Tailwind, testes, CI                          | Feita (`main`), CI verde                            | —                                                             |
+| 2. Regras para IA    | `AGENTS.md`, `CLAUDE.md`, documentos de `docs/`, `.claude/`                    | Feita (`main`), CI verde                            | —                                                             |
+| 3. Fundação visual   | Tokens, fontes, favicon, teste dos pares de cor proibidos                      | Em andamento (branch `feat/fase-3-fundacao-visual`) | Fase 2                                                        |
+| 4. Interatividade    | Menu, barra fixa, abertura do hero, efeito 3D (three.js ou CSS)                | Não começou                                         | Fase 3; efeito 3D (seção 2)                                   |
+| 5. Seções e conteúdo | Todas as seções do design, modo de publicação `SITE_RELEASE=1`                 | Não começou                                         | Fase 4. Os textos que o Dr. não validou entram com `PENDENTE` |
+| 6. Otimização        | Lighthouse no CI, CSP, cabeçalhos, `robots.txt`, WebKit                        | Não começou                                         | Fase 5                                                        |
+| 7. Revisão final     | Aval do Dr., do CRO-SP e do advogado; teste em celular real                    | Não começou                                         | Fase 6; seções 3 e 4                                          |
+| 8. Publicação        | Domínio, deploy na Cloudflare, sitemap, JSON-LD, `llms.txt`, tirar o `noindex` | Não começou                                         | Fase 7; domínio (seção 2)                                     |
 
 ## 2. Decisões do dono em aberto
 
 - [ ] **Efeito 3D (fase 4):** qual efeito, em que seção e se usa three.js ou CSS 3D. Também pode sair do projeto.
+- [ ] **Favicon (fase 3):** aprovar o desenho proposto pela IA (`docs/DESIGN_SYSTEM.md` §1) ou pedir outro.
 - [ ] **Domínio (fase 8):** qual nome, e se fica no nome do Dr. ou com acesso dele.
 
 ## 3. Perguntas para o Dr. Nicolas
@@ -59,7 +60,6 @@ Detalhes em `docs/COMPLIANCE.md` §8.
 
 ## 5. Itens técnicos para acompanhar
 
-- [ ] Conferir o CI no GitHub (aba Actions). Repositório privado: a IA não vê o resultado sem o login do dono
 - [ ] Confirmar 2FA no GitHub e na Cloudflare
 - [ ] `npm audit`: revisar a decisão 19 a cada atualização do Astro
 - [ ] Conferir a Res. CD/ANPD 19/2024 antes de redigir a política de privacidade

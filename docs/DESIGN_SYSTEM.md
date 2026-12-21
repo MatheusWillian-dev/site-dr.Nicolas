@@ -2,7 +2,7 @@
 
 Fonte única de cores, fontes, formas e movimento do site. Vem da folha "Cores e fontes" e do guia de animações do design aprovado (Claude Design, link em `docs/README.md`), com as decisões 3, 11 e 12 de `docs/DECISOES.md`.
 
-Os tokens entram no código na fase 3, e o movimento na fase 4. Até lá, este arquivo é a especificação. Quem aprova o que fica fora daqui: `AGENTS.md`.
+Os tokens estão no código desde a fase 3, em `src/styles/global.css` (`@theme`); a paleta também está em `src/styles/cores.ts`, e um teste mantém os dois iguais. O movimento entra na fase 4. Quem aprova o que fica fora daqui: `AGENTS.md`.
 
 ## 1. Cores
 
@@ -14,11 +14,13 @@ Os tokens entram no código na fase 3, e o movimento na fase 4. Até lá, este a
 | `--color-destaque-escuro`     | Bronze        | `#88672D` | 10% (com o champanhe) | Botão do WhatsApp em seções claras                   | Só sobre marfim        |
 | `--color-texto`               | Texto         | `#14262B` | —                     | Todo texto sobre marfim                              | —                      |
 | `--color-texto-claro`         | Texto claro   | `#D9E4E3` | —                     | Texto secundário sobre azul-petróleo                 | —                      |
-| —                             | Branco        | `#FFFFFF` | —                     | Só o texto do botão bronze                           | —                      |
+| `--color-branco`              | Branco        | `#FFFFFF` | —                     | Só o texto do botão bronze                           | —                      |
 
-Bordas e divisórias usam o azul-petróleo com transparência: `rgba(14, 74, 85, 0.16)`.
+Bordas e divisórias usam o token `--color-borda`: azul-petróleo com transparência, `rgba(14, 74, 85, 0.16)`.
 
-O prefixo `--color-` é o que faz o Tailwind v4 gerar as classes (`bg-base`, `text-secundaria`). Fora de `src/styles/`, nenhuma cor é escrita em HEX: tudo passa pelos tokens. A cor do navegador (`theme-color`) e o favicon usam o azul-petróleo.
+O prefixo `--color-` é o que faz o Tailwind v4 gerar as classes (`bg-base`, `text-secundaria`). A paleta padrão do Tailwind foi tirada (`--color-*: initial`): só estas cores geram classes. Fora de `src/styles/`, nenhuma cor é escrita em HEX, e um teste confere isso. A cor do navegador (`theme-color`) e o favicon usam o azul-petróleo; o favicon é gerado por `src/pages/favicon.svg.ts` a partir da paleta.
+
+**PROPOSTA** da IA, até o dono aprovar: o desenho do favicon é o arco do selo do hero, em champanhe, sobre um quadrado azul-petróleo de cantos arredondados.
 
 ## 2. Contraste
 
@@ -37,7 +39,7 @@ Calculado pela fórmula da WCAG 2.1.
 | Champanhe sobre marfim                   | 2,6:1     | **Proibido**                                 |
 | Bronze sobre azul-petróleo               | 1,9:1     | **Proibido**                                 |
 
-Os dois pares proibidos vão ser barrados por teste na fase 3. O foco visível segue a mesma regra: champanhe sobre azul-petróleo, bronze sobre marfim.
+Os dois pares proibidos são barrados por teste (`tests/e2e/visual.spec.ts`) em texto, fundo, borda e SVG. O foco visível segue a mesma regra: champanhe sobre azul-petróleo, bronze sobre marfim.
 
 ## 3. Tipografia
 
@@ -46,18 +48,19 @@ Os dois pares proibidos vão ser barrados por teste na fase 3. O foco visível s
 | Fraunces | Só 500             | H1, H2, nome do Dr. no topo e no rodapé, números de destaque, citações | H1 36 → 56 px, entrelinha 1,1. H2 28 → 40 px, entrelinha 1,2                            | Georgia, serif                  |
 | Inter    | 400 e 500, sem 700 | Todo o resto: H3, texto, botões, menus                                 | H3 20 → 24 px. Texto 16 → 18 px, entrelinha 1,5. Botão 16 px. Legenda 14 px (mínimo 13) | system-ui, Segoe UI, sans-serif |
 
-- As fontes vêm do Fontsource e são servidas pelo próprio site, nunca pelo CDN do Google (decisão 3).
+- As fontes vêm do Fontsource e são servidas pelo próprio site, nunca pelo CDN do Google (decisão 3). Como: `docs/ARCHITECTURE.md` §1.
+- Classes: `font-titulo` (Fraunces) e `font-sans` (Inter, o padrão). Tamanhos: `text-h1`, `text-h2`, `text-h3`, `text-corpo`, `text-botao` e `text-legenda`. H1, H2 e H3 já saem com fonte, peso e tamanho certos sem classe.
 - Só os pesos usados, subconjunto latino, `font-display: swap`, com reserva de tamanho ajustada para não mexer o layout.
 - Só a fonte do H1 (Fraunces) é pré-carregada.
 - Os tamanhos crescem de forma fluida com `clamp()` entre 360 px e 1280 px.
 
 ## 4. Forma e espaço
 
-- Botões: altura mínima de 48 px, cantos de 10 px.
+- Botões: altura mínima de 48 px, cantos de 10 px (`rounded-botao`).
 - Cards: cantos de 18 a 28 px, conforme a folha do design.
 - Sombras mínimas. A separação vem da cor de fundo e das bordas.
 - Alvos de toque: 44 × 44 px ou mais.
-- Espaçamento: a escala padrão do Tailwind (passos de 4 px). Conteúdo limitado a 72rem a partir de 1280 px.
+- Espaçamento: a escala padrão do Tailwind (passos de 4 px). Conteúdo limitado a 72rem a partir de 1280 px (`max-w-conteudo`).
 
 ## 5. Pontos de quebra
 

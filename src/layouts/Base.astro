@@ -1,5 +1,7 @@
 ---
+import { Font } from "astro:assets";
 import { indexavel, profissional } from "../data/profissional";
+import { cores } from "../styles/cores";
 import "../styles/global.css";
 
 interface Props {
@@ -18,11 +20,16 @@ const { title, description } = Astro.props;
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		{!indexavel && <meta name="robots" content="noindex, nofollow" />}
+		<meta name="theme-color" content={cores.secundaria} />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<!-- Só a fonte do H1 é pré-carregada (docs/DESIGN_SYSTEM.md §3). -->
+		<Font cssVariable="--font-fraunces" preload />
+		<Font cssVariable="--font-inter" />
 	</head>
 	<body>
 		<slot />
-		<footer>
-			<p>
+		<footer class="border-t border-borda py-6 text-legenda">
+			<p class="mx-auto max-w-conteudo px-5">
 				{profissional.profissao}: {profissional.nomeCompleto}, {profissional.cro}
 			</p>
 		</footer>

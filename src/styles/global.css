@@ -1,3 +1,77 @@
 @import "tailwindcss";
 
-/* Os tokens de cor e de tipografia entram na fase 3 (fundação visual). */
+/* Tokens do design system (docs/DESIGN_SYSTEM.md). As cores repetem src/styles/cores.ts,
+   e tests/unit/cores.test.ts confere que batem. */
+@theme {
+	/* Sem a paleta padrão do Tailwind: só as cores do design system geram classes. */
+	--color-*: initial;
+	--color-base: #f6f3ee;
+	--color-secundaria: #0e4a55;
+	--color-destaque: #b8945a;
+	--color-destaque-escuro: #88672d;
+	--color-texto: #14262b;
+	--color-texto-claro: #d9e4e3;
+	--color-branco: #ffffff;
+	/* Bordas e divisórias: azul-petróleo com transparência. */
+	--color-borda: rgb(14 74 85 / 0.16);
+
+	/* Tamanhos fluidos entre 360 px e 1280 px (§3). */
+	--text-h1: clamp(2.25rem, 1.7609rem + 2.1739vw, 3.5rem);
+	--text-h1--line-height: 1.1;
+	--text-h2: clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem);
+	--text-h2--line-height: 1.2;
+	--text-h3: clamp(1.25rem, 1.1522rem + 0.4348vw, 1.5rem);
+	--text-corpo: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+	--text-corpo--line-height: 1.5;
+	--text-botao: 1rem;
+	--text-legenda: 0.875rem;
+
+	/* Forma e espaço (§4). */
+	--radius-botao: 10px;
+	--container-conteudo: 72rem;
+
+	/* Movimento (§6). */
+	--ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-folha: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* As variáveis --font-fraunces e --font-inter vêm do componente <Font> do Astro (astro.config.ts). */
+@theme inline {
+	--font-sans: var(--font-inter);
+	--font-titulo: var(--font-fraunces);
+}
+
+@layer base {
+	html {
+		background-color: var(--color-base);
+		color: var(--color-texto);
+		font-family: var(--font-inter);
+	}
+
+	body {
+		font-size: var(--text-corpo);
+		line-height: var(--text-corpo--line-height);
+	}
+
+	h1,
+	h2 {
+		font-family: var(--font-fraunces);
+		font-weight: 500;
+		color: var(--color-secundaria);
+	}
+
+	h1 {
+		font-size: var(--text-h1);
+		line-height: var(--text-h1--line-height);
+	}
+
+	h2 {
+		font-size: var(--text-h2);
+		line-height: var(--text-h2--line-height);
+	}
+
+	h3 {
+		font-size: var(--text-h3);
+		font-weight: 500;
+	}
+}

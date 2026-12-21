@@ -20,6 +20,8 @@
 		"verify": "npm run lint && npm run check && npm run test && npm run build && npm run test:compliance && npm run test:e2e"
 	},
 	"dependencies": {
+		"@fontsource/fraunces": "5.3.2",
+		"@fontsource/inter": "5.3.2",
 		"astro": "7.5.1"
 	},
 	"devDependencies": {

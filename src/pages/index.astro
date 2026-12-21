@@ -7,8 +7,8 @@ import Base from "../layouts/Base.astro";
 	title={`${profissional.nome}, ${profissional.profissao.toLowerCase()}`}
 	description={`Site de ${profissional.nome}, ${profissional.profissao.toLowerCase()}, ${profissional.cro}. Em construção.`}
 >
-	<main>
+	<main class="mx-auto max-w-conteudo px-5 py-16">
 		<h1>{profissional.nome}</h1>
-		<p>Site em construção.</p>
+		<p class="mt-4">Site em construção.</p>
 	</main>
 </Base>
