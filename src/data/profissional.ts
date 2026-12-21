@@ -1,5 +1,6 @@
 // Identificação do profissional: a única fonte destes dados no site.
-// O CFO exige nome, a expressão "cirurgião-dentista" e o número do CRO em toda peça de divulgação.
+// Regra de identificação (art. 43 do Código de Ética): docs/COMPLIANCE.md §1.
+// PENDENTE — validação Dr. Nicolas: conferir nome civil e CRO com o comprovante do CRO-SP (docs/PENDENCIAS.md §3).
 
 export const profissional = {
 	/** Nome curto usado no site (decisão do Dr., 14/12/2026). */
@@ -10,5 +11,5 @@ export const profissional = {
 	cro: "CRO-SP 155813",
 } as const;
 
-/** Enquanto for `false`, toda página sai com `noindex`. Só muda com aprovação escrita do Dr. e do CRO. */
+/** Enquanto for `false`, toda página sai com `noindex`. Quando pode mudar: decisão 21 de docs/DECISOES.md. */
 export const indexavel = false;

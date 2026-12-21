@@ -7,7 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!dist", "!.astro", "!node_modules", "!package-lock.json"]
+		"includes": ["**", "!dist", "!.astro", "!node_modules", "!package-lock.json", "!.claude/agents"]
 	},
 	"overrides": [
 		{

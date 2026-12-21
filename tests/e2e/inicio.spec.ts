@@ -1,14 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { profissional } from "../../src/data/profissional";
 
 test.describe("página inicial", () => {
 	test("abre em português, com noindex e a identificação do profissional", async ({ page }) => {
 		await page.goto("/");
 		await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
 		await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dr. Nicolas Camacho");
-		await expect(page.locator("footer")).toContainText("CRO-SP 155813");
-		await expect(page.locator("footer")).toContainText("Cirurgião-dentista");
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText(profissional.nome);
+		await expect(page.locator("footer")).toContainText(profissional.cro);
+		await expect(page.locator("footer")).toContainText(profissional.profissao);
 	});
 
 	test("não tem erros de acessibilidade (axe, WCAG 2.2 AA)", async ({ page }) => {

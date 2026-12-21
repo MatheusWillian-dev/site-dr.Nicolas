@@ -1,19 +1,21 @@
 # Site do Dr. Nicolas Camacho
 
-Site de página única do Dr. Nicolas Camacho, cirurgião-dentista, CRO-SP 155813. Feito com Astro 7, TypeScript estrito e Tailwind v4, saída estática.
+Site de página única do Dr. Nicolas Camacho, cirurgião-dentista. Feito com Astro, TypeScript estrito e Tailwind, saída estática (stack em `docs/ARCHITECTURE.md`).
 
-O site está em construção e sai com `noindex` até haver aprovação escrita do Dr. e do CRO.
+O site está em construção e sai com `noindex` (decisão 21 de `docs/DECISOES.md`).
 
 ## Comandos
 
-| Comando          | O que faz                                                                                                                                                 |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm ci`         | Instala as dependências nas versões fixadas                                                                                                               |
-| `npm run dev`    | Abre o site em modo de desenvolvimento                                                                                                                    |
-| `npm run verify` | Lint (Biome), tipos (`astro check`), testes unitários, build, conformidade CFO/CRO do HTML e testes no navegador (Playwright + axe em 360, 768 e 1280 px) |
-
-Antes do primeiro `npm run verify`, instale o navegador dos testes: `npx playwright install chromium`.
+| Comando                           | O que faz                                                                               |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| `npm ci`                          | Instala as dependências nas versões travadas                                            |
+| `npx playwright install chromium` | Instala o navegador dos testes, uma vez por máquina, antes do primeiro `npm run verify` |
+| `npm run dev`                     | Abre o site em modo de desenvolvimento                                                  |
+| `npm run verify`                  | Todas as verificações, na ordem de `docs/ARCHITECTURE.md` §7                            |
+| `npm run format`                  | Formata o código com o Biome                                                            |
 
 ## Documentos
 
-Decisões e links para o plano e o design: [`docs/`](docs/README.md).
+- Para quem usa IA no projeto: [`AGENTS.md`](AGENTS.md) (o Claude Code lê o [`CLAUDE.md`](CLAUDE.md), que importa o `AGENTS.md`).
+- Índice de todos os documentos, com a fonte de cada regra: [`docs/README.md`](docs/README.md).
+- Fase atual e o que falta para publicar: [`docs/PENDENCIAS.md`](docs/PENDENCIAS.md).

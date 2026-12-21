@@ -1,5 +1,5 @@
 // Regras de conformidade CFO/CRO aplicadas ao HTML gerado.
-// Base: Código de Ética Odontológica (arts. 20, 43 e 44) e as decisões do plano do site.
+// Base: Código de Ética Odontológica (arts. 20, 43 e 44) e as decisões de docs/DECISOES.md.
 // Os termos são testados sobre texto normalizado: minúsculas, sem acento, espaços simples.
 
 export type Violacao = {
@@ -19,17 +19,27 @@ export const TERMOS_VETADOS: { regra: string; padrao: RegExp }[] = [
 	{ regra: "sem compromisso (art. 20)", padrao: /sem\s+compromisso/ },
 	{ regra: "preço (art. 44)", padrao: /\bprecos?\b/ },
 	{ regra: "parcelamento (art. 44)", padrao: /parcel/ },
+	{
+		regra: "forma de pagamento (art. 44)",
+		padrao: /formas?\s+de\s+pagamento|\bpix\b|cartao\s+de\s+credito|cartoes\s+de\s+credito/,
+	},
 	{ regra: "promoção (art. 44)", padrao: /promoc/ },
 	{ regra: "desconto (art. 44)", padrao: /\bdescontos?\b/ },
 	{ regra: "barato (art. 44)", padrao: /\bbarat/ },
-	{ regra: "brinde ou sorteio (arts. 20 e 44)", padrao: /\bbrindes?\b|\bsorteios?\b/ },
+	{ regra: "brinde ou sorteio (art. 20, VIII e X)", padrao: /\bbrindes?\b|\bsorteios?\b/ },
 	{ regra: "garantia de resultado (art. 44)", padrao: /garant/ },
 	{
 		regra: "superlativo (art. 44)",
 		padrao: /\bmelhor(es)?\s+(dentistas?|cirurgi|clinicas?|consultorios?|profissiona)/,
 	},
 	{ regra: "especialista sem registro no CRO-SP", padrao: /especialista|especializad/ },
-	{ regra: "antes e depois sem TCLE e sem consulta ao CRO", padrao: /antes\s+e\s+depois/ },
+	{
+		regra: "antes e depois sem TCLE e sem consulta ao CRO",
+		padrao: /antes\s*(,\s*durante\s+)?e\s+depois|antes\s*\/\s*depois/,
+	},
+	{ regra: "popular (art. 44, VII)", padrao: /\bpopular/ },
+	// Pedido do Dr. (decisão 17 de docs/DECISOES.md): o nome "Santa Rita" nunca aparece no site.
+	{ regra: "Santa Rita (pedido do Dr.)", padrao: /\bsanta\s+rita\b/ },
 ];
 
 export function normalizar(texto: string): string {
@@ -53,11 +63,9 @@ export function textoVisivel(html: string): string {
 		.trim();
 }
 
-export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
-	const violacoes: Violacao[] = [];
-	const conteudo = semCodigo(html);
+function termosVetados(conteudo: string): Violacao[] {
 	const pesquisavel = normalizar(conteudo);
-
+	const violacoes: Violacao[] = [];
 	for (const { regra, padrao } of TERMOS_VETADOS) {
 		const achado = padrao.exec(pesquisavel);
 		if (achado) {
@@ -68,6 +76,17 @@ export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
 			});
 		}
 	}
+	return violacoes;
+}
+
+/** Arquivos de texto publicados que não são HTML (llms.txt, robots.txt, sitemap): só os termos vetados. */
+export function verificarTexto(texto: string): Violacao[] {
+	return termosVetados(texto);
+}
+
+export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
+	const conteudo = semCodigo(html);
+	const violacoes = termosVetados(conteudo);
 
 	// O único contato do site é o WhatsApp do Dr.: nada de telefone nem e-mail.
 	if (/href\s*=\s*["']?\s*tel:/i.test(conteudo)) {

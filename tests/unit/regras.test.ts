@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { normalizar, TERMOS_VETADOS, textoVisivel, verificarHtml } from "../compliance/regras";
+import {
+	normalizar,
+	TERMOS_VETADOS,
+	textoVisivel,
+	verificarHtml,
+	verificarTexto,
+} from "../compliance/regras";
 
 const NOME = "Nicolas Wagner Gonfiantini Vidal Leme Camacho";
 const OPCOES = { nomeCompleto: NOME, exigeNoindex: true };
@@ -27,6 +33,14 @@ describe("verificarHtml", () => {
 		["O melhor dentista da cidade", "superlativo"],
 		["Especialista em implantes", "especialista"],
 		["Veja o antes e depois", "antes e depois"],
+		["Fotos de antes, durante e depois", "antes e depois"],
+		["Casos antes/depois", "antes e depois"],
+		["Formas de pagamento facilitadas", "pagamento"],
+		["Aceitamos Pix", "pagamento"],
+		["Cartão de crédito", "pagamento"],
+		["Tratamento popular", "popular"],
+		["Atendimento na Santa Rita", "Santa Rita"],
+		["Hospital Santa  Rita", "Santa Rita"],
 	])("barra %s", (frase, regra) => {
 		const violacoes = verificarHtml(pagina(`<p>${frase}</p>`), OPCOES);
 		expect(violacoes.map((v) => v.regra).join(" | ")).toContain(regra);
@@ -58,6 +72,18 @@ describe("verificarHtml", () => {
 				.map((v) => v.regra)
 				.join(),
 		).toContain("desconto");
+	});
+});
+
+describe("verificarTexto", () => {
+	it("barra termos vetados em arquivos de texto, como llms.txt e robots.txt", () => {
+		const regras = verificarTexto("# Dr. Nicolas\nAtende na Santa Rita, com desconto.").map((v) => v.regra);
+		expect(regras.join(" | ")).toContain("Santa Rita");
+		expect(regras.join(" | ")).toContain("desconto");
+	});
+
+	it("aceita um arquivo sem termos vetados", () => {
+		expect(verificarTexto("User-agent: *\nAllow: /\n")).toEqual([]);
 	});
 });
 
