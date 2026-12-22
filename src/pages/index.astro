@@ -1,14 +1,30 @@
 ---
+import BarraContato from "../components/BarraContato.astro";
+import Cabecalho from "../components/Cabecalho.astro";
+import Hero from "../components/Hero.astro";
+import { secaoEmPreparo, secoes } from "../content/inicio";
 import { profissional } from "../data/profissional";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base
 	title={`${profissional.nome}, ${profissional.profissao.toLowerCase()}`}
-	description={`Site de ${profissional.nome}, ${profissional.profissao.toLowerCase()}, ${profissional.cro}. Em construção.`}
+	description={`Site do ${profissional.nome}, ${profissional.profissao.toLowerCase()}, ${profissional.cro}. Em construção.`}
 >
-	<main class="mx-auto max-w-conteudo px-5 py-16">
-		<h1>{profissional.nome}</h1>
-		<p class="mt-4">Site em construção.</p>
+	<!-- Topo e hero sobre azul-petróleo; o conteúdo entra por cima, em marfim, com os cantos arredondados. -->
+	<div class="fundo-escuro bg-secundaria pb-7 lg:pb-10">
+		<Cabecalho />
+		<Hero />
+	</div>
+	<main class="relative -mt-7 rounded-t-[28px] bg-base lg:-mt-10 lg:rounded-t-[40px]">
+		{
+			secoes.map((secao) => (
+				<section id={secao.id} class="mx-auto max-w-conteudo px-5 py-11 lg:py-16">
+					<h2>{secao.titulo}</h2>
+					<p class="mt-4">{secaoEmPreparo}</p>
+				</section>
+			))
+		}
 	</main>
+	<BarraContato />
 </Base>

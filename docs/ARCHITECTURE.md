@@ -28,10 +28,13 @@ Vulnerabilidades conhecidas e aceitas: ver a decisão 19.
 .github/workflows/  CI
 docs/               documentos do projeto (índice em docs/README.md)
 src/
-  data/             dados do profissional: a única fonte de nome, profissão e CRO
+  components/       topo com o menu, hero, barra fixa de contato e botão do WhatsApp
+  content/          todo texto do site, em arquivos .ts tipados
+  data/             dados do profissional (nome, profissão, CRO) e do contato (WhatsApp)
   layouts/          layout base (head, noindex, identificação no rodapé)
   pages/            rotas e o favicon gerado (favicon.svg.ts)
-  styles/           tokens (global.css) e paleta (cores.ts)
+  scripts/          o pouco TypeScript do site (menu.ts)
+  styles/           tokens, foco e movimento (global.css) e paleta (cores.ts)
 tests/
   compliance/       regras CFO/CRO aplicadas ao HTML de dist/
   e2e/              Playwright + axe
@@ -40,17 +43,17 @@ tests/
 
 Previsto para as próximas fases, só quando for preciso:
 
-- `src/content/`: todo texto do site em arquivos `.ts` tipados, nenhum texto escrito dentro de componente (fase 5);
-- `src/components/`: as seções e os elementos repetidos (fase 5);
-- `src/scripts/`: o pouco TypeScript do menu, da barra e das animações (fase 4);
+- `src/components/`: as seções da fase 5;
 - `public/`: `robots.txt` e `_headers` (fase 6), `llms.txt` (fase 8).
 
 ## 3. Contratos de comportamento
 
-- Sem JavaScript, ou com "reduzir movimento", todo o conteúdo aparece e todo link funciona. O menu do celular tem alternativa sem JS.
+- Sem JavaScript, ou com "reduzir movimento", todo o conteúdo aparece e todo link funciona. O menu do celular é um `<dialog>` que o próprio HTML abre e fecha (`command`, `commandfor` e `closedby="any"`). `src/scripts/menu.ts` só fecha o menu ao tocar num link e faz o papel desses atributos em navegador antigo.
+- A barra fixa de contato, quando escondida, fica com `visibility: hidden`: fora do toque, do Tab e do leitor de tela, sem JavaScript. No celular e no tablet, a página reserva o pé da tela (`scroll-padding-bottom`) para a barra não cobrir o elemento com foco (WCAG 2.2, 2.4.11).
+- Todo link do WhatsApp sai de `linkWhatsApp()` (`src/data/contato.ts`), só com a mensagem neutra e `rel="noopener noreferrer"`. Um teste de conformidade barra qualquer outro.
 - O botão do WhatsApp aceita o toque desde o primeiro quadro, mesmo enquanto entra com a abertura do hero (decisão 12).
 - Não existe tela de carregamento (decisão 12).
-- Nenhum texto do site fica dentro de componente: ele vem de `src/content/` (a partir da fase 5) ou de `src/data/`. Exceção até a fase 5: o título, a descrição e o aviso provisórios de "em construção" de `src/pages/index.astro`, que saem quando as seções entrarem.
+- Nenhum texto do site fica dentro de componente: ele vem de `src/content/` (a partir da fase 5) ou de `src/data/`. Exceção até a fase 5: o título e a descrição provisórios de `src/pages/index.astro`, que mudam quando as seções entrarem.
 - Toda página usa o layout base, que garante o `noindex` e a identificação do profissional.
 
 ## 4. Orçamentos e metas
@@ -66,13 +69,15 @@ O Lighthouse segue a decisão 8. Além dele:
 | CLS                       | 0,1                | 0,05                                              |
 | INP                       | 200 ms             | 200 ms                                            |
 
+Medido na fase 4 (22/12/2026, build de produção): JavaScript inicial de 0,3 KB com gzip (só o script do menu, embutido no HTML) e CSS de 4,3 KB com gzip. Um teste e2e barra JavaScript inicial a partir de 20 KB sem compressão.
+
 Medição: build de produção, 3 rodadas, vale a mediana. Perfis de celular (4G lento, CPU 4×) e de desktop. Cada medição fica registrada com data, máquina e condições. O SEO é medido num build indexável, porque o `noindex` derruba essa nota de propósito. O Lighthouse entra no CI na fase 6.
 
 ## 5. Segurança
 
 - Nenhum segredo no repositório. Variáveis de ambiente só no CI ou no servidor; `.env` está no `.gitignore`, e nenhuma IA lê esse arquivo, por nenhum meio.
 - Terceiros: a regra está em `docs/COMPLIANCE.md` §1. Na prática, nenhum script, fonte, imagem ou pedido a outro domínio; o WhatsApp é só um link.
-- CSP (fase 6): `default-src 'self'`, sem `unsafe-inline`, `form-action 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, com hash de todo script e estilo inline. O componente `<Font>` do Astro gera um `<style>` inline com os `@font-face`.
+- CSP (fase 6): `default-src 'self'`, sem `unsafe-inline`, `form-action 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, com hash de todo script e estilo inline. O componente `<Font>` do Astro gera um `<style>` inline com os `@font-face`, e o script do menu sai embutido no HTML: os dois entram por hash.
 - Cabeçalhos em `public/_headers` (fase 6): HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` e, enquanto o site estiver fechado, `X-Robots-Tag: noindex`. Os cabeçalhos são testados na prévia antes de valer.
 - Links externos com `rel="noopener noreferrer"`.
 - Nenhum HTML vindo de fora com `set:html`. O JSON-LD é escapado.

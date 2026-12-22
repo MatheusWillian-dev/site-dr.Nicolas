@@ -12,7 +12,22 @@ export type Opcoes = {
 	nomeCompleto: string;
 	/** Quando `true`, a página precisa sair com `noindex`. */
 	exigeNoindex: boolean;
+	/** Única mensagem pré-preenchida aceita nos links do WhatsApp (docs/COMPLIANCE.md §1). */
+	mensagemWhatsApp: string;
 };
+
+/** Links do WhatsApp: só a mensagem neutra, sem nenhum outro parâmetro (dado de saúde é sensível, LGPD art. 11). */
+function linksWhatsAppForaDaRegra(html: string, mensagem: string): string[] {
+	const hrefs = [...html.matchAll(/href\s*=\s*["']([^"']*(?:wa\.me|whatsapp\.com)[^"']*)["']/gi)].map(
+		([, href]) => (href ?? "").replace(/&amp;/g, "&"),
+	);
+	return hrefs.filter((href) => {
+		const url = URL.parse(href);
+		if (!url || url.hostname !== "wa.me") return true;
+		const parametros = [...url.searchParams.keys()];
+		return parametros.length !== 1 || url.searchParams.get("text") !== mensagem;
+	});
+}
 
 export const TERMOS_VETADOS: { regra: string; padrao: RegExp }[] = [
 	{ regra: "gratuito (arts. 20 e 44)", padrao: /gratuit|\bgratis\b/ },
@@ -94,6 +109,10 @@ export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
 	}
 	if (/href\s*=\s*["']?\s*mailto:/i.test(conteudo)) {
 		violacoes.push({ regra: "link mailto:", detalhe: "há link de e-mail na página" });
+	}
+
+	for (const href of linksWhatsAppForaDaRegra(conteudo, opcoes.mensagemWhatsApp)) {
+		violacoes.push({ regra: "mensagem do WhatsApp", detalhe: href });
 	}
 
 	// Identificação obrigatória em toda página (art. 43).

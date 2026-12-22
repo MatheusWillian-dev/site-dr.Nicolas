@@ -1,0 +1,52 @@
+---
+// Hero com a abertura de baixo para cima (decisão 12): selo com o arco, título, depois texto e botões.
+// Cada bloco sobe em 700 ms com 80 ms de escalonamento e tudo termina antes de 0,9 s.
+// O botão do WhatsApp aceita o toque desde o primeiro quadro: a animação só mexe em opacidade e posição.
+import { hero } from "../content/inicio";
+import { profissional } from "../data/profissional";
+import BotaoWhatsApp from "./BotaoWhatsApp.astro";
+---
+
+<section
+	id="topo"
+	class="mx-auto flex max-w-conteudo flex-col gap-6 px-5 pt-1 pb-11 lg:flex-row-reverse lg:items-center lg:gap-14 lg:pt-8 lg:pb-22"
+>
+	<figure data-subir class="subir mx-auto flex w-full max-w-[350px] flex-col items-center lg:max-w-[500px] lg:flex-1">
+		<svg viewBox="0 0 350 180" aria-hidden="true" focusable="false" class="block h-auto w-full overflow-visible">
+			<path
+				class="arco text-destaque"
+				pathLength="1"
+				d="M 6 176 A 169 158 0 0 1 344 176"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.5"
+				stroke-linecap="round"
+				opacity="0.55"></path>
+		</svg>
+		<!-- Espaço reservado: o leitor de tela não o anuncia como imagem enquanto a foto não existe. -->
+		<div
+			aria-hidden="true"
+			class="foto-pendente -mt-[42.3%] flex aspect-square w-[41.2%] items-center justify-center rounded-full border border-base/30 p-4 text-center text-[0.8125rem] leading-snug text-texto-claro lg:-mt-[35.2%] lg:aspect-[34/42] lg:w-[70.8%] lg:rounded-t-full lg:rounded-b-[28px]"
+		>
+			{hero.fotoPendente}
+		</div>
+		<figcaption class="mt-3.5 flex flex-col items-center gap-0.5 text-center lg:mt-5">
+			<span class="leading-snug font-medium text-base">{profissional.nome}</span>
+			<span class="text-legenda text-texto-claro lg:text-corpo">{profissional.profissao}, {profissional.cro}</span>
+		</figcaption>
+	</figure>
+
+	<div class="flex min-w-0 flex-col gap-6 lg:flex-1 lg:gap-7">
+		<h1 data-subir class="subir tracking-[-0.01em] text-balance text-base [animation-delay:80ms]">{hero.titulo}</h1>
+		<p data-subir class="subir max-w-[34em] text-pretty text-texto-claro [animation-delay:160ms]">{hero.texto}</p>
+		<div data-subir data-botoes-hero class="subir flex flex-col gap-3 sm:flex-row sm:flex-wrap [animation-delay:160ms]">
+			<BotaoWhatsApp fundo="escuro" class="min-h-14 px-7">{hero.botaoPrincipal}</BotaoWhatsApp>
+			<a
+				href="#tratamentos"
+				class="pressionar flex min-h-14 items-center justify-center rounded-botao border border-base/50 px-6.5 text-botao leading-none font-medium text-base no-underline"
+			>
+				{hero.botaoSecundario}
+			</a>
+		</div>
+	</div>
+</section>

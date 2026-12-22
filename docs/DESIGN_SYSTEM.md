@@ -2,7 +2,7 @@
 
 Fonte única de cores, fontes, formas e movimento do site. Vem da folha "Cores e fontes" e do guia de animações do design aprovado (Claude Design, link em `docs/README.md`), com as decisões 3, 11 e 12 de `docs/DECISOES.md`.
 
-Os tokens estão no código desde a fase 3, em `src/styles/global.css` (`@theme`); a paleta também está em `src/styles/cores.ts`, e um teste mantém os dois iguais. O movimento entra na fase 4. Quem aprova o que fica fora daqui: `AGENTS.md`.
+Os tokens estão no código desde a fase 3, em `src/styles/global.css` (`@theme`); a paleta também está em `src/styles/cores.ts`, e um teste mantém os dois iguais. O movimento está no código desde a fase 4, também em `src/styles/global.css`. Quem aprova o que fica fora daqui: `AGENTS.md`.
 
 ## 1. Cores
 
@@ -38,6 +38,8 @@ Calculado pela fórmula da WCAG 2.1.
 | Champanhe como texto sobre azul-petróleo | 3,5:1     | **Só texto grande (24 px ou mais) e ícones** |
 | Champanhe sobre marfim                   | 2,6:1     | **Proibido**                                 |
 | Bronze sobre azul-petróleo               | 1,9:1     | **Proibido**                                 |
+
+No código, as classes `fundo-escuro` e `fundo-claro` trocam a cor do foco (`--cor-foco`).
 
 Os dois pares proibidos são barrados por teste (`tests/e2e/visual.spec.ts`) em texto, fundo, borda e SVG. O foco visível segue a mesma regra: champanhe sobre azul-petróleo, bronze sobre marfim.
 
@@ -100,6 +102,6 @@ Tudo é desenhado e aprovado primeiro em 360 × 800 px.
 | Menu em folha                                     | Header, no celular                              | Toque no botão             | 420 ms na entrada, 240 ms na saída                                                                         | `<dialog>` + CSS                                                            |
 | Acordeão                                          | Dúvidas e Tratamentos                           | Toque                      | 240 ms                                                                                                     | `<details>` + `interpolate-size`                                            |
 | Carrossel com encaixe                             | Tratamentos, só no celular                      | Arrasto                    | Segue o dedo                                                                                               | `scroll-snap`, sem rolagem automática                                       |
-| Barra fixa de contato                             | Toda a página, no celular                       | Depois do hero             | Cerca de 300 ms                                                                                            | CSS `animation-timeline: scroll()`; sem suporte, ela só aparece             |
+| Barra fixa de contato                             | Toda a página, no celular                       | Depois do hero             | Segue a rolagem enquanto os botões do hero saem da tela                                                    | CSS `view-timeline` nos botões do hero; sem suporte, ela só aparece         |
 
 No celular, a foto do selo tem 144 px.

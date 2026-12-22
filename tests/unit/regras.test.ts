@@ -8,7 +8,8 @@ import {
 } from "../compliance/regras";
 
 const NOME = "Nicolas Wagner Gonfiantini Vidal Leme Camacho";
-const OPCOES = { nomeCompleto: NOME, exigeNoindex: true };
+const MENSAGEM = "Olá, vim pelo site e gostaria de informações.";
+const OPCOES = { nomeCompleto: NOME, exigeNoindex: true, mensagemWhatsApp: MENSAGEM };
 
 function pagina(corpo: string, head = '<meta name="robots" content="noindex, nofollow">'): string {
 	return `<html><head>${head}</head><body>${corpo}<footer>Cirurgião-dentista: ${NOME}, CRO-SP 155813</footer></body></html>`;
@@ -50,6 +51,27 @@ describe("verificarHtml", () => {
 		const html = pagina('<a href="tel:+5511999999999">Ligar</a><a href="mailto:x@y.com">E-mail</a>');
 		const regras = verificarHtml(html, OPCOES).map((v) => v.regra);
 		expect(regras).toEqual(expect.arrayContaining(["link tel:", "link mailto:"]));
+	});
+
+	it("aceita link do WhatsApp com a mensagem neutra", () => {
+		const href = `https://wa.me/5511999999999?text=${encodeURIComponent(MENSAGEM)}`;
+		expect(verificarHtml(pagina(`<a href="${href}">WhatsApp</a>`), OPCOES)).toEqual([]);
+	});
+
+	it.each([
+		[
+			"mensagem que cita tratamento",
+			`https://wa.me/5511999999999?text=${encodeURIComponent("Quero clareamento")}`,
+		],
+		["link sem a mensagem", "https://wa.me/5511999999999"],
+		[
+			"parâmetro a mais na URL",
+			`https://wa.me/5511999999999?text=${encodeURIComponent(MENSAGEM)}&origem=hero`,
+		],
+		["api.whatsapp.com", "https://api.whatsapp.com/send?phone=5511999999999&amp;text=Dor%20de%20dente"],
+	])("barra link do WhatsApp com %s", (_caso, href) => {
+		const regras = verificarHtml(pagina(`<a href="${href}">WhatsApp</a>`), OPCOES).map((v) => v.regra);
+		expect(regras).toContain("mensagem do WhatsApp");
 	});
 
 	it("exige nome completo, CRO e cirurgião-dentista", () => {

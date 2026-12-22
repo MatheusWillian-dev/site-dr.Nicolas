@@ -5,6 +5,9 @@ import { describe, expect, it } from "vitest";
 import { indexavel, profissional } from "../../src/data/profissional";
 import { verificarHtml, verificarTexto } from "./regras";
 
+/** Única mensagem aceita nos links do WhatsApp, copiada de docs/COMPLIANCE.md §1. */
+const MENSAGEM_WHATSAPP = "Olá, vim pelo site e gostaria de informações.";
+
 const DIST = join(process.cwd(), "dist");
 
 /** Arquivos publicados que buscadores e IAs leem como texto: llms.txt, robots.txt, sitemap, manifestos. */
@@ -37,6 +40,7 @@ describe("conformidade CFO/CRO do HTML gerado", () => {
 		const violacoes = verificarHtml(readFileSync(arquivo, "utf8"), {
 			nomeCompleto: profissional.nomeCompleto,
 			exigeNoindex: !indexavel,
+			mensagemWhatsApp: MENSAGEM_WHATSAPP,
 		});
 		expect(violacoes).toEqual([]);
 	});

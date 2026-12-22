@@ -1,0 +1,40 @@
+---
+// Botão que abre a conversa no WhatsApp com a mensagem neutra (docs/COMPLIANCE.md §1).
+// Cor pelo fundo onde ele fica (docs/DESIGN_SYSTEM.md §1): champanhe sobre azul-petróleo, bronze sobre marfim.
+// `noreferrer` não deixa a página de origem ir junto para o WhatsApp.
+import { botaoWhatsApp } from "../content/inicio";
+import { linkWhatsApp } from "../data/contato";
+
+interface Props {
+	fundo: "escuro" | "claro";
+	class?: string;
+}
+
+const { fundo, class: classe } = Astro.props;
+const cor = fundo === "escuro" ? "bg-destaque text-texto" : "bg-destaque-escuro text-branco";
+---
+
+<a
+	href={linkWhatsApp()}
+	rel="noopener noreferrer"
+	class:list={[
+		"pressionar flex items-center justify-center gap-2.5 rounded-botao text-botao leading-none font-medium no-underline",
+		cor,
+		classe,
+	]}
+>
+	<svg
+		width="20"
+		height="20"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linejoin="round"
+		aria-hidden="true"
+		focusable="false"
+	>
+		<path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.5-4.4A8.5 8.5 0 1 1 20.5 11.5z"></path>
+	</svg>
+	<span><slot /><span class="sr-only"> {botaoWhatsApp.destinoOculto}</span></span>
+</a>

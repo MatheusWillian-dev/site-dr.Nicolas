@@ -1,0 +1,86 @@
+---
+// Topo do site. No celular e no tablet, o menu abre num <dialog> em folha que sobe de baixo.
+// O HTML abre e fecha o menu sozinho (`command` e `commandfor`; `closedby="any"` fecha com Esc e com toque fora).
+// src/scripts/menu.ts fecha o menu ao tocar num link e cobre navegadores sem esses atributos.
+// A partir de 1024 px (`lg`), os links ficam no próprio topo e o botão do menu some.
+import { cabecalho, hero, navegacao } from "../content/inicio";
+import { profissional } from "../data/profissional";
+import BotaoWhatsApp from "./BotaoWhatsApp.astro";
+---
+
+<header class="mx-auto flex max-w-conteudo items-center justify-between gap-6 px-5 py-4 lg:py-5">
+	<a href="#topo" class="flex min-h-11 flex-col justify-center gap-0.5 text-base no-underline">
+		<span class="font-titulo text-[1.3125rem] leading-none tracking-[-0.01em] lg:text-2xl">{profissional.nome}</span>
+		<span class="text-[0.8125rem] leading-tight text-texto-claro">{cabecalho.subtitulo}</span>
+	</a>
+
+	<nav aria-label="Menu principal" class="hidden items-center gap-1 lg:flex">
+		{
+			navegacao.map((item) => (
+				<a href={item.href} class="flex min-h-11 items-center px-3.5 font-medium text-base no-underline">
+					{item.rotuloCurto ?? item.rotulo}
+				</a>
+			))
+		}
+	</nav>
+
+	<BotaoWhatsApp fundo="escuro" class="hidden min-h-12 shrink-0 px-5.5 lg:flex">{hero.botaoPrincipal}</BotaoWhatsApp>
+
+	<button
+		type="button"
+		commandfor="menu"
+		command="show-modal"
+		aria-haspopup="dialog"
+		aria-label={cabecalho.abrirMenu}
+		class="pressionar flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-base/28 text-base lg:hidden"
+	>
+		<svg
+			width="20"
+			height="20"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<path d="M4 8h16M4 16h16"></path>
+		</svg>
+	</button>
+
+	<dialog id="menu" closedby="any" aria-label={cabecalho.rotuloMenu} class="folha fundo-claro">
+		<div class="flex flex-col gap-0.5 px-3.5 pt-2.5 pb-3.5">
+			<div aria-hidden="true" class="mb-1.5 h-1 w-9 self-center rounded-full bg-borda"></div>
+			<nav aria-label="Menu principal">
+				<ul class="flex flex-col">
+					{
+						navegacao.map((item) => (
+							<li>
+								<a
+									href={item.href}
+									class="flex min-h-13 items-center rounded-[14px] px-4 text-[1.125rem] font-medium text-texto no-underline"
+								>
+									{item.rotulo}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+			<BotaoWhatsApp fundo="claro" class="mt-2 min-h-14">{hero.botaoPrincipal}</BotaoWhatsApp>
+			<button
+				type="button"
+				commandfor="menu"
+				command="close"
+				class="pressionar mt-1 min-h-12 cursor-pointer rounded-botao bg-secundaria text-botao font-medium text-base"
+			>
+				{cabecalho.fecharMenu}
+			</button>
+		</div>
+	</dialog>
+</header>
+
+<script>
+	import "../scripts/menu";
+</script>

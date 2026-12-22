@@ -15,7 +15,9 @@
 	/* Bordas e divisórias: azul-petróleo com transparência. */
 	--color-borda: rgb(14 74 85 / 0.16);
 
-	/* Tamanhos fluidos entre 360 px e 1280 px (§3). */
+	/* Tamanhos fluidos entre 360 px e 1280 px (§3). Sem a escala padrão do Tailwind: só estes tamanhos
+	   geram classes, e `text-base` passa a ser só a cor marfim. */
+	--text-*: initial;
 	--text-h1: clamp(2.25rem, 1.7609rem + 2.1739vw, 3.5rem);
 	--text-h1--line-height: 1.1;
 	--text-h2: clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem);
@@ -73,5 +75,194 @@
 	h3 {
 		font-size: var(--text-h3);
 		font-weight: 500;
+	}
+}
+
+/* Cor do foco visível (§2): bronze sobre marfim, champanhe sobre azul-petróleo. */
+:root,
+.fundo-claro {
+	--cor-foco: var(--color-destaque-escuro);
+}
+
+.fundo-escuro {
+	--cor-foco: var(--color-destaque);
+}
+
+:focus-visible {
+	outline: 3px solid var(--cor-foco);
+	outline-offset: 2px;
+}
+
+/* No celular e no tablet, a barra fixa de contato ocupa o pé da tela. A reserva de rolagem faz o navegador
+   parar acima dela ao levar o foco ou um link até um elemento, para a barra não cobri-lo (WCAG 2.2, 2.4.11). */
+@media (width < 64rem) {
+	html {
+		scroll-padding-bottom: 6rem;
+	}
+}
+
+/* Movimento (§6). Toda animação fica dentro de `no-preference`: com "reduzir movimento", nada se mexe. */
+@keyframes subir {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+}
+
+@keyframes desenhar-arco {
+	from {
+		stroke-dashoffset: 1;
+	}
+}
+
+@keyframes barra-entra {
+	from {
+		opacity: 0;
+		transform: translateY(120%);
+		visibility: hidden;
+	}
+	to {
+		opacity: 1;
+		transform: none;
+		visibility: visible;
+	}
+}
+
+@keyframes barra-aparece {
+	from {
+		opacity: 0;
+		visibility: hidden;
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+	}
+}
+
+@layer components {
+	/* Abertura do hero (decisão 12): cada bloco sobe 24 px com fade. O atraso de cada bloco fica no próprio HTML. */
+	@media (prefers-reduced-motion: no-preference) {
+		.subir {
+			animation: subir 700ms var(--ease-premium) both;
+		}
+
+		.arco {
+			animation: desenhar-arco 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+		}
+	}
+
+	/* Linha em arco do selo: `pathLength="1"` no SVG faz o traço inteiro valer 1. */
+	.arco {
+		stroke-dasharray: 1;
+		stroke-dashoffset: 0;
+	}
+
+	/* Resposta ao toque: 120 ms, scale(0.97). */
+	.pressionar:active {
+		transform: scale(0.97);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.pressionar {
+			transition: transform 120ms var(--ease-premium);
+		}
+	}
+
+	/* Espaço reservado para a foto, até o Dr. mandar a definitiva. */
+	.foto-pendente {
+		background:
+			repeating-linear-gradient(
+				135deg,
+				color-mix(in srgb, var(--color-base) 8%, transparent) 0 12px,
+				transparent 12px 24px
+			),
+			color-mix(in srgb, var(--color-base) 5%, transparent);
+	}
+
+	/* Menu do celular: <dialog> que sobe de baixo, 420 ms na entrada e 240 ms na saída. */
+	.folha {
+		position: fixed;
+		inset: auto 0 0;
+		width: 100%;
+		max-width: none;
+		max-height: calc(100dvh - 2rem);
+		margin: 0;
+		overflow-y: auto;
+		border: 0;
+		border-radius: 22px 22px 0 0;
+		background-color: var(--color-base);
+		color: var(--color-texto);
+	}
+
+	.folha::backdrop {
+		background-color: color-mix(in srgb, var(--color-texto) 55%, transparent);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.folha,
+		.folha::backdrop {
+			transition-property: transform, opacity, overlay, display;
+			transition-duration: 240ms;
+			transition-timing-function: var(--ease-folha);
+			transition-behavior: allow-discrete;
+		}
+
+		.folha {
+			transform: translateY(100%);
+		}
+
+		.folha::backdrop {
+			opacity: 0;
+		}
+
+		.folha[open] {
+			transform: none;
+			transition-duration: 420ms;
+		}
+
+		.folha[open]::backdrop {
+			opacity: 1;
+			transition-duration: 420ms;
+		}
+
+		@starting-style {
+			.folha[open] {
+				transform: translateY(100%);
+			}
+
+			.folha[open]::backdrop {
+				opacity: 0;
+			}
+		}
+	}
+
+	/* Barra fixa de contato, só no celular e no tablet. */
+	.barra-contato {
+		box-shadow: 0 8px 24px color-mix(in srgb, var(--color-secundaria) 18%, transparent);
+	}
+
+	/* A barra aparece enquanto os botões do hero saem da tela. Escondida, fica com `visibility: hidden`, que a tira
+	   do toque, do Tab e do leitor de tela sem JavaScript. Sem suporte a animação ligada à rolagem, ela só aparece. */
+	@supports (animation-timeline: view()) and (timeline-scope: --a) {
+		body {
+			timeline-scope: --botoes-hero;
+		}
+
+		[data-botoes-hero] {
+			view-timeline: --botoes-hero block;
+		}
+
+		.barra-contato {
+			animation: barra-aparece linear both;
+			animation-duration: auto;
+			animation-timeline: --botoes-hero;
+			animation-range: exit 0% exit 100%;
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			.barra-contato {
+				animation-name: barra-entra;
+			}
+		}
 	}
 }

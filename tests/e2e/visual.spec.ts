@@ -34,12 +34,33 @@ test.describe("fundação visual", () => {
 		expect(await page.evaluate(acharParesProibidos, PARES_PROIBIDOS)).toEqual([]);
 	});
 
+	test("o menu em folha e a barra fixa também não usam par proibido", async ({ page }, testInfo) => {
+		test.skip(
+			testInfo.project.name === "desktop-1280",
+			"menu em folha e barra fixa são do celular e do tablet",
+		);
+		await page.goto("/");
+		await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+		await expect(page.locator("[data-barra-contato]")).toHaveCSS("visibility", "visible");
+		expect(await page.evaluate(acharParesProibidos, PARES_PROIBIDOS)).toEqual([]);
+
+		await page.getByRole("button", { name: "Abrir menu" }).click();
+		await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+		expect(await page.evaluate(acharParesProibidos, PARES_PROIBIDOS)).toEqual([]);
+	});
+
 	test("usa a paleta, o favicon e a cor do navegador do design system", async ({ page, request }) => {
 		await page.goto("/");
 		// O fundo fica no <html>, que pinta a tela inteira.
 		await expect(page.locator("html")).toHaveCSS("background-color", hexParaRgb(cores.base));
 		await expect(page.locator("body")).toHaveCSS("color", hexParaRgb(cores.texto));
-		await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", hexParaRgb(cores.secundaria));
+		// Título do hero em marfim sobre azul-petróleo; títulos das seções claras em azul-petróleo.
+		await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", hexParaRgb(cores.base));
+		await expect(page.locator("#topo").locator("..")).toHaveCSS(
+			"background-color",
+			hexParaRgb(cores.secundaria),
+		);
+		await expect(page.locator("main h2").first()).toHaveCSS("color", hexParaRgb(cores.secundaria));
 		await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", cores.secundaria);
 
 		const href = await page.locator('link[rel="icon"]').getAttribute("href");
