@@ -4,6 +4,15 @@ import { cabecalhosDe, lerCabecalhosDoSite } from "../cabecalhos";
 
 const PAGINAS = ["/", "/privacidade/", "/nao-existe/"];
 
+/** O que o navegador anota no console sem ser falha do site. */
+const AVISOS_ESPERADOS = [
+	// A página 404 responde 404 de propósito.
+	/status of 404/,
+	// O Safari lembra que, sem Cross-Origin-Embedder-Policy, não há SharedArrayBuffer. O site não usa isso: o
+	// Cross-Origin-Opener-Policy está lá só para outra página não alcançar esta.
+	/not cross-origin isolated/,
+];
+
 /** A prévia não lê public/_headers: aqui cada resposta sai com os cabeçalhos que a Cloudflare vai mandar. */
 async function servirComoNaPublicacao(page: Page): Promise<void> {
 	const regras = lerCabecalhosDoSite();
@@ -76,10 +85,9 @@ for (const caminho of PAGINAS) {
 			const pedidos: string[] = [];
 			page.on("pageerror", (erro) => avisos.push(erro.message));
 			page.on("console", (mensagem) => {
-				// A página 404 responde 404 de propósito, e o navegador anota isso.
-				if (["error", "warning"].includes(mensagem.type()) && !/status of 404/.test(mensagem.text())) {
-					avisos.push(mensagem.text());
-				}
+				const texto = mensagem.text();
+				if (!["error", "warning"].includes(mensagem.type())) return;
+				if (!AVISOS_ESPERADOS.some((esperado) => esperado.test(texto))) avisos.push(texto);
 			});
 			page.on("request", (pedido) => pedidos.push(pedido.url()));
 			await servirComoNaPublicacao(page);

@@ -201,8 +201,11 @@ function medirTamanhos(): Medida[] {
 	];
 }
 
+const resumo: string[] = [];
+
 function relatar(onde: string, medidas: Medida[]): string[] {
 	const ruins = reprovadas(medidas);
+	resumo.push(`${onde}: ${medidas.map(({ nome, valor }) => `${nome} ${valor}`).join("; ")}`);
 	console.log(`\n${onde}`);
 	for (const medida of medidas) {
 		const limite = "piso" in medida ? `piso ${medida.piso}` : `teto ${medida.teto}`;
@@ -241,9 +244,11 @@ try {
 	await navegador.close();
 	await servidor.stop();
 }
-console.log(
-	`\n${new Date().toLocaleDateString("pt-BR")}, em ${Math.round((Date.now() - inicio) / 1000)} s: ${process.platform}, ${cpus().length} núcleos, índice de velocidade ${indiceDaMaquina}, Node ${process.version}, Chromium ${navegador.version()}, prévia local sem compressão, mediana de ${RODADAS} rodadas (toques: ${RODADAS_DE_USO}).`,
-);
+const condicoes = `${new Date().toLocaleDateString("pt-BR")}, em ${Math.round((Date.now() - inicio) / 1000)} s: ${process.platform}, ${cpus().length} núcleos, índice de velocidade ${indiceDaMaquina}, Node ${process.version}, Chromium ${navegador.version()}, prévia local sem compressão, mediana de ${RODADAS} rodadas (toques: ${RODADAS_DE_USO}).`;
+console.log(`\n${condicoes}`);
+// No GitHub, os números aparecem na página da execução, sem abrir o registro.
+if (process.env.GITHUB_ACTIONS)
+	console.log(`::notice title=Desempenho::${[...resumo, condicoes].join("%0A")}`);
 if (falhas.length > 0) {
 	console.error(`\nAbaixo do piso ou acima do teto:\n- ${falhas.join("\n- ")}`);
 	process.exitCode = 1;
