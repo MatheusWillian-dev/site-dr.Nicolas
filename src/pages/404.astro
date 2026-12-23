@@ -1,0 +1,25 @@
+---
+// Página para endereço que não existe. Usa o layout base, com noindex e a identificação no rodapé.
+import Cabecalho from "../components/Cabecalho.astro";
+import { naoEncontrada } from "../content/nao-encontrada";
+import { profissional } from "../data/profissional";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title={`${naoEncontrada.titulo} | ${profissional.nome}`} description={naoEncontrada.descricao}>
+	<div class="fundo-escuro bg-secundaria pb-7 lg:pb-10">
+		<Cabecalho naInicial={false} />
+	</div>
+	<main class="relative -mt-7 grow rounded-t-[28px] bg-base lg:-mt-10 lg:rounded-t-[40px]">
+		<div class="mx-auto flex max-w-conteudo flex-col items-start gap-5 px-5 pt-11 pb-16 lg:pt-16 lg:pb-24">
+			<h1 class="tracking-[-0.01em] text-balance">{naoEncontrada.titulo}</h1>
+			<p class="max-w-[36em] text-pretty">{naoEncontrada.texto}</p>
+			<a
+				href="/"
+				class="pressionar flex min-h-12 items-center justify-center rounded-botao bg-secundaria px-6 text-botao leading-none font-medium text-base no-underline"
+			>
+				{naoEncontrada.voltar}
+			</a>
+		</div>
+	</main>
+</Base>

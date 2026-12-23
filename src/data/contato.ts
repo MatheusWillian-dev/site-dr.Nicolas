@@ -13,3 +13,10 @@ export const whatsapp = {
 export function linkWhatsApp(): string {
 	return `https://wa.me/${whatsapp.numero}?text=${encodeURIComponent(whatsapp.mensagem)}`;
 }
+
+// PENDENTE — validação Dr. Nicolas: autorizar o perfil do Instagram no site (vem do design aprovado). O dono também
+// precisa dizer se ele cabe na decisão 20 (docs/PENDENCIAS.md §2). É só um link: o site não carrega nada de lá.
+export const instagram = {
+	usuario: "gonfiantinick",
+	url: "https://www.instagram.com/gonfiantinick/",
+} as const;

@@ -29,8 +29,17 @@ test.describe("fundação visual", () => {
 		expect(violacoes.join(" | ")).toContain("bronze sobre azul-petróleo (fundo)");
 	});
 
-	test("a página não usa nenhum par de cor proibido", async ({ page }) => {
+	for (const caminho of ["/", "/privacidade/", "/nao-existe/"]) {
+		test(`a página ${caminho} não usa nenhum par de cor proibido`, async ({ page }) => {
+			await page.goto(caminho);
+			expect(await page.evaluate(acharParesProibidos, PARES_PROIBIDOS)).toEqual([]);
+		});
+	}
+
+	test("cartões e dúvidas abertos também não usam par proibido", async ({ page }) => {
 		await page.goto("/");
+		await page.locator("#tratamentos summary").first().click();
+		await page.locator("#duvidas summary").last().click();
 		expect(await page.evaluate(acharParesProibidos, PARES_PROIBIDOS)).toEqual([]);
 	});
 

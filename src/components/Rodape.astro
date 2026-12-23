@@ -1,0 +1,42 @@
+---
+// Rodapé de todas as páginas, sobre azul-petróleo. Traz a identificação completa (art. 43; docs/COMPLIANCE.md §1)
+// e o link da política de privacidade, que o teste de conformidade e o modo release exigem.
+import { rodape } from "../content/rodape";
+import { profissional } from "../data/profissional";
+
+const ano = new Date().getFullYear();
+---
+
+<footer class="fundo-escuro bg-secundaria text-legenda leading-[1.6] text-texto-claro lg:text-[0.9375rem]">
+	<div class="mx-auto grid max-w-conteudo gap-6 px-5 pt-10 pb-12 lg:grid-cols-4 lg:gap-x-12 lg:gap-y-9 lg:pt-16 lg:pb-14">
+		<div class="flex flex-col gap-0.5 lg:gap-1">
+			<span class="font-titulo text-[1.5rem] leading-tight tracking-[-0.01em] text-base lg:text-[1.625rem]">
+				{profissional.nome}
+			</span>
+			<span>{rodape.subtitulo}</span>
+		</div>
+
+		<p>
+			<strong class="font-medium text-base">{profissional.profissao}:</strong>{" "}
+			{`Dr. ${profissional.nomeCompleto}, ${profissional.cro}`}
+		</p>
+
+		<nav aria-label={rodape.rotuloNavegacao} class="flex flex-col border-t border-base/16 lg:border-t-0">
+			{
+				rodape.links.map((link) => (
+					<a
+						href={link.href}
+						class="flex min-h-12 items-center border-b border-base/16 text-base no-underline lg:min-h-11 lg:border-b-0"
+					>
+						{link.rotulo}
+					</a>
+				))
+			}
+		</nav>
+
+		<div class="flex flex-col gap-1.5 lg:gap-2">
+			<p>{rodape.aviso}</p>
+			<p class="text-[0.8125rem]">© {ano} {profissional.nome}</p>
+		</div>
+	</div>
+</footer>

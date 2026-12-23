@@ -1,30 +1,34 @@
 ---
+// Página inicial, na ordem do design aprovado: topo, hero, Sobre, Tratamentos, Primeira consulta, Dúvidas e Contato.
 import BarraContato from "../components/BarraContato.astro";
 import Cabecalho from "../components/Cabecalho.astro";
+import Consulta from "../components/Consulta.astro";
+import Contato from "../components/Contato.astro";
+import Duvidas from "../components/Duvidas.astro";
 import Hero from "../components/Hero.astro";
-import { secaoEmPreparo, secoes } from "../content/inicio";
-import { profissional } from "../data/profissional";
+import Sobre from "../components/Sobre.astro";
+import Tratamentos from "../components/Tratamentos.astro";
+import { metadados } from "../content/inicio";
 import Base from "../layouts/Base.astro";
 ---
 
-<Base
-	title={`${profissional.nome}, ${profissional.profissao.toLowerCase()}`}
-	description={`Site do ${profissional.nome}, ${profissional.profissao.toLowerCase()}, ${profissional.cro}. Em construção.`}
->
-	<!-- Topo e hero sobre azul-petróleo; o conteúdo entra por cima, em marfim, com os cantos arredondados. -->
-	<div class="fundo-escuro bg-secundaria pb-7 lg:pb-10">
+<Base title={metadados.titulo} description={metadados.descricao}>
+	{/* Topo e hero sobre azul-petróleo; o resto entra por cima, em marfim, com os cantos arredondados.
+	     O hero fica dentro do <main>: quem pula ao conteúdo principal no leitor de tela não perde o título. */}
+	<div class="fundo-escuro bg-secundaria">
 		<Cabecalho />
-		<Hero />
 	</div>
-	<main class="relative -mt-7 rounded-t-[28px] bg-base lg:-mt-10 lg:rounded-t-[40px]">
-		{
-			secoes.map((secao) => (
-				<section id={secao.id} class="mx-auto max-w-conteudo px-5 py-11 lg:py-16">
-					<h2>{secao.titulo}</h2>
-					<p class="mt-4">{secaoEmPreparo}</p>
-				</section>
-			))
-		}
+	<main>
+		<div class="fundo-escuro bg-secundaria pb-7 lg:pb-10">
+			<Hero />
+		</div>
+		<div class="relative -mt-7 rounded-t-[28px] bg-base lg:-mt-10 lg:rounded-t-[40px]">
+			<Sobre />
+			<Tratamentos />
+			<Consulta />
+			<Duvidas />
+			<Contato />
+		</div>
 	</main>
 	<BarraContato />
 </Base>

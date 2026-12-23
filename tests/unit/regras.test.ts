@@ -12,7 +12,7 @@ const MENSAGEM = "Olá, vim pelo site e gostaria de informações.";
 const OPCOES = { nomeCompleto: NOME, exigeNoindex: true, mensagemWhatsApp: MENSAGEM };
 
 function pagina(corpo: string, head = '<meta name="robots" content="noindex, nofollow">'): string {
-	return `<html><head>${head}</head><body>${corpo}<footer>Cirurgião-dentista: ${NOME}, CRO-SP 155813</footer></body></html>`;
+	return `<html><head>${head}</head><body>${corpo}<footer>Cirurgião-dentista: ${NOME}, CRO-SP 155813 <a href="/privacidade/">Política de privacidade</a></footer></body></html>`;
 }
 
 describe("normalizar", () => {
@@ -42,9 +42,32 @@ describe("verificarHtml", () => {
 		["Tratamento popular", "popular"],
 		["Atendimento na Santa Rita", "Santa Rita"],
 		["Hospital Santa  Rita", "Santa Rita"],
+		["Avaliação por R$ 500", "preço"],
+		["Em 12x sem juros", "parcelamento"],
+		["Pós-graduação em Implantodontia", "especialidade"],
+		["Fale com o implantodontista", "especialidade"],
+		["Certificado ILAPEO", "especialidade"],
+		["Venha ao consultório", "consultório"],
+		["Urgência 24 horas", "urgência"],
+		["Atendimento 24h", "urgência"],
+		["Tratamento sem dor", "ausência de dor"],
+		["Procedimento indolor", "ausência de dor"],
+		["Um sorriso para sempre", "duração"],
 	])("barra %s", (frase, regra) => {
 		const violacoes = verificarHtml(pagina(`<p>${frase}</p>`), OPCOES);
 		expect(violacoes.map((v) => v.regra).join(" | ")).toContain(regra);
+	});
+
+	it("barra o termo mesmo partido por uma tag", () => {
+		const html = pagina("<p>Avaliação sem <strong>compromisso</strong>.</p>");
+		const regras = verificarHtml(html, OPCOES).map((v) => v.regra);
+		expect(regras.join(" | ")).toContain("sem compromisso");
+	});
+
+	it('não confunde o traço de um ícone com "24h"', () => {
+		expect(verificarHtml(pagina('<svg viewBox="0 0 24 24"><path d="M0 24h24V0" /></svg>'), OPCOES)).toEqual(
+			[],
+		);
 	});
 
 	it("barra links de telefone e de e-mail", () => {
@@ -76,8 +99,38 @@ describe("verificarHtml", () => {
 
 	it("exige nome completo, CRO e cirurgião-dentista", () => {
 		const html = '<html><head><meta name="robots" content="noindex"></head><body><p>Olá</p></body></html>';
-		const detalhes = verificarHtml(html, OPCOES).map((v) => v.detalhe);
+		const detalhes = verificarHtml(html, OPCOES)
+			.filter((v) => v.regra === "identificação")
+			.map((v) => v.detalhe);
 		expect(detalhes).toHaveLength(3);
+	});
+
+	it('aceita área de atuação depois de "clínico geral"', () => {
+		const html = pagina("<p>O Dr. é clínico geral e trabalha com lentes em resina e implantes.</p>");
+		expect(verificarHtml(html, OPCOES)).toEqual([]);
+	});
+
+	it.each([
+		['sem "clínico geral"', "<p>Lentes em resina, implantes e clareamento.</p>"],
+		['com "clínico geral" só depois', "<p>Implantes e próteses.</p><p>Ele é clínico geral.</p>"],
+	])("barra área de atuação %s antes (art. 43, §1º)", (_caso, corpo) => {
+		const regras = verificarHtml(pagina(corpo), OPCOES).map((v) => v.regra);
+		expect(regras).toContain("clínico geral antes das áreas de atuação");
+	});
+
+	it.each([
+		["a descrição", '<meta name="description" content="Implantes e clareamento.">'],
+		["o título", "<title>Implantes e clareamento</title>"],
+	])("confere também %s da página", (_caso, tag) => {
+		const head = `<meta name="robots" content="noindex">${tag}`;
+		const regras = verificarHtml(pagina("<p>Oi</p>", head), OPCOES).map((v) => v.regra);
+		expect(regras).toContain("clínico geral antes das áreas de atuação");
+	});
+
+	it("exige o link da política de privacidade", () => {
+		const html = `<html><head><meta name="robots" content="noindex"></head><body><footer>Cirurgião-dentista: ${NOME}, CRO-SP 155813</footer></body></html>`;
+		const regras = verificarHtml(html, OPCOES).map((v) => v.regra);
+		expect(regras).toEqual(["política de privacidade"]);
 	});
 
 	it("exige noindex enquanto o site não é indexável", () => {

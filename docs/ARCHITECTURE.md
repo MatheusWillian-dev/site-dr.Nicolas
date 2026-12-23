@@ -28,12 +28,13 @@ Vulnerabilidades conhecidas e aceitas: ver a decisão 19.
 .github/workflows/  CI
 docs/               documentos do projeto (índice em docs/README.md)
 src/
-  components/       topo com o menu, hero, barra fixa de contato e botão do WhatsApp
-  content/          todo texto do site, em arquivos .ts tipados
-  data/             dados do profissional (nome, profissão, CRO) e do contato (WhatsApp)
-  layouts/          layout base (head, noindex, identificação no rodapé)
-  pages/            rotas e o favicon gerado (favicon.svg.ts)
-  scripts/          o pouco TypeScript do site (menu.ts)
+  components/       topo com o menu, hero, seções da página inicial, rodapé, barra fixa e botão do WhatsApp
+  content/          todo texto do site, em arquivos .ts tipados (um por página ou parte)
+  data/             dados do profissional (nome, profissão, CRO) e do contato (WhatsApp, Instagram)
+  integracoes/      modo de publicação SITE_RELEASE=1 (release.ts)
+  layouts/          layout base (head, noindex, rodapé com a identificação)
+  pages/            página inicial, política de privacidade, 404 e o favicon gerado (favicon.svg.ts)
+  scripts/          o pouco TypeScript do site (menu.ts e tratamentos.ts)
   styles/           tokens, foco e movimento (global.css) e paleta (cores.ts)
 tests/
   compliance/       regras CFO/CRO aplicadas ao HTML de dist/
@@ -43,7 +44,6 @@ tests/
 
 Previsto para as próximas fases, só quando for preciso:
 
-- `src/components/`: as seções da fase 5;
 - `public/`: `robots.txt` e `_headers` (fase 6), `llms.txt` (fase 8).
 
 ## 3. Contratos de comportamento
@@ -53,7 +53,9 @@ Previsto para as próximas fases, só quando for preciso:
 - Todo link do WhatsApp sai de `linkWhatsApp()` (`src/data/contato.ts`), só com a mensagem neutra e `rel="noopener noreferrer"`. Um teste de conformidade barra qualquer outro.
 - O botão do WhatsApp aceita o toque desde o primeiro quadro, mesmo enquanto entra com a abertura do hero (decisão 12).
 - Não existe tela de carregamento (decisão 12).
-- Nenhum texto do site fica dentro de componente: ele vem de `src/content/` (a partir da fase 5) ou de `src/data/`. Exceção até a fase 5: o título e a descrição provisórios de `src/pages/index.astro`, que mudam quando as seções entrarem.
+- Nenhum texto do site fica dentro de componente: ele vem de `src/content/` ou de `src/data/`.
+- Os cartões de tratamento e as Dúvidas abrem no lugar, com `<details>` (decisão 24), sem JavaScript. Nas Dúvidas, abrir uma pergunta fecha a outra (`name` no `<details>`).
+- `src/scripts/tratamentos.ts` só melhora os cartões: no carrossel, traz para a tela o cartão com o foco do teclado ou recém-aberto; em qualquer tamanho, o botão tocado fica na mesma altura quando o cartão abre ou fecha.
 - Toda página usa o layout base, que garante o `noindex` e a identificação do profissional.
 
 ## 4. Orçamentos e metas
@@ -69,7 +71,7 @@ O Lighthouse segue a decisão 8. Além dele:
 | CLS                       | 0,1                | 0,05                                              |
 | INP                       | 200 ms             | 200 ms                                            |
 
-Medido na fase 4 (22/12/2026, build de produção): JavaScript inicial de 0,3 KB com gzip (só o script do menu, embutido no HTML) e CSS de 4,3 KB com gzip. Um teste e2e barra JavaScript inicial a partir de 20 KB sem compressão.
+Medido na fase 5 (22/12/2026, build de produção): JavaScript inicial de 0,6 KB com gzip (os scripts do menu e dos cartões, embutidos no HTML) e CSS de 6,1 KB com gzip. Na fase 4, o CSS tinha 4,3 KB. Um teste e2e barra JavaScript inicial a partir de 20 KB sem compressão.
 
 Medição: build de produção, 3 rodadas, vale a mediana. Perfis de celular (4G lento, CPU 4×) e de desktop. Cada medição fica registrada com data, máquina e condições. O SEO é medido num build indexável, porque o `noindex` derruba essa nota de propósito. O Lighthouse entra no CI na fase 6.
 
@@ -77,7 +79,7 @@ Medição: build de produção, 3 rodadas, vale a mediana. Perfis de celular (4G
 
 - Nenhum segredo no repositório. Variáveis de ambiente só no CI ou no servidor; `.env` está no `.gitignore`, e nenhuma IA lê esse arquivo, por nenhum meio.
 - Terceiros: a regra está em `docs/COMPLIANCE.md` §1. Na prática, nenhum script, fonte, imagem ou pedido a outro domínio; o WhatsApp é só um link.
-- CSP (fase 6): `default-src 'self'`, sem `unsafe-inline`, `form-action 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, com hash de todo script e estilo inline. O componente `<Font>` do Astro gera um `<style>` inline com os `@font-face`, e o script do menu sai embutido no HTML: os dois entram por hash.
+- CSP (fase 6): `default-src 'self'`, sem `unsafe-inline`, `form-action 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, com hash de todo script e estilo inline. O componente `<Font>` do Astro gera um `<style>` inline com os `@font-face`, e os scripts do menu e dos cartões saem embutidos no HTML: todos entram por hash.
 - Cabeçalhos em `public/_headers` (fase 6): HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` e, enquanto o site estiver fechado, `X-Robots-Tag: noindex`. Os cabeçalhos são testados na prévia antes de valer.
 - Links externos com `rel="noopener noreferrer"`.
 - Nenhum HTML vindo de fora com `set:html`. O JSON-LD é escapado.
@@ -97,7 +99,19 @@ Quem mudar comportamento escreve ou ajusta o teste junto. Quando uma tarefa est�
 
 Os testes no navegador também conferem a paleta, as fontes, o favicon, os pares de cor proibidos e que a página inicial não faz pedido a outro domínio. Eles guardam um print da página em cada tamanho em `test-results/`, fora do git.
 
-Previsto: Lighthouse no CI, projeto WebKit (Safari do iPhone), axe com movimento ligado, teste de pedidos a terceiros em todas as páginas e o modo de publicação `SITE_RELEASE=1` (regra em `docs/COMPLIANCE.md` §6).
+As páginas novas (política de privacidade e 404) também passam pelo axe, pelo teste de pedidos a outro domínio e pelo de pares de cor proibidos.
+
+Modo de publicação (regra em `docs/COMPLIANCE.md` §6): o build falha enquanto houver pendência. Ele não entra no `verify`, porque falha de propósito até o Dr. validar tudo.
+
+```bash
+SITE_RELEASE=1 npm run build          # Git Bash, Linux, macOS
+```
+
+```powershell
+$env:SITE_RELEASE=1; npm run build    # PowerShell
+```
+
+Previsto: Lighthouse no CI, projeto WebKit (Safari do iPhone) e axe com movimento ligado.
 
 ## 8. Git, CI e publicação
 

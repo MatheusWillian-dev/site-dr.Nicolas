@@ -1,0 +1,40 @@
+---
+// Dúvidas frequentes: acordeão nativo. `name` faz um <details> fechar quando outro abre, sem JavaScript.
+import { duvidas } from "../content/inicio";
+import Seta from "./Seta.astro";
+---
+
+<section
+	id="duvidas"
+	class="mx-auto flex max-w-conteudo flex-col gap-3 px-5 pt-11 pb-10 lg:flex-row lg:flex-wrap lg:gap-x-18 lg:gap-y-8 lg:py-20"
+>
+	<div class="flex min-w-0 flex-col gap-3.5 lg:flex-[1_1_300px]">
+		<h2 class="mb-2 tracking-[-0.01em] lg:mb-0">{duvidas.titulo}</h2>
+		<p>{duvidas.introducao}</p>
+	</div>
+
+	<div class="mt-2 flex min-w-0 flex-col border-t border-borda lg:mt-0 lg:flex-[2_1_520px]">
+		{
+			duvidas.perguntas.map((item) => (
+				<details name="duvidas" class="acordeao border-b border-borda">
+					<summary class="flex min-h-15 cursor-pointer list-none items-center justify-between gap-4 py-3.5 font-medium leading-[1.35] lg:min-h-16 lg:py-4">
+						<span>{item.pergunta}</span>
+						<Seta tamanho={22} />
+					</summary>
+					<p class="acordeao-conteudo max-w-[40em] pb-4.5 lg:pb-5">
+						{item.resposta}
+						{item.link && (
+							<>
+								{" "}
+								<a href={item.link.href} class="font-medium text-secundaria underline underline-offset-4">
+									{item.link.rotulo}
+								</a>
+								.
+							</>
+						)}
+					</p>
+				</details>
+			))
+		}
+	</div>
+</section>

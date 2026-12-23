@@ -1,13 +1,16 @@
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
+import { modoRelease } from "./src/integracoes/release";
 
 // As fontes saem dos pacotes do Fontsource instalados em node_modules, nunca de CDN (decisão 3).
 // `remote: false` impede o provider de buscar qualquer arquivo na internet.
 const fontsource = fontProviders.npm({ remote: false });
 
 // Site estático. O endereço final (`site`) entra na fase 8, junto com o domínio.
+// Com SITE_RELEASE=1, o build falha enquanto houver pendência (docs/COMPLIANCE.md §6).
 export default defineConfig({
 	output: "static",
+	integrations: [modoRelease()],
 	fonts: [
 		{
 			provider: fontsource,

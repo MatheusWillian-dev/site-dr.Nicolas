@@ -43,6 +43,8 @@ No código, as classes `fundo-escuro` e `fundo-claro` trocam a cor do foco (`--c
 
 Os dois pares proibidos são barrados por teste (`tests/e2e/visual.spec.ts`) em texto, fundo, borda e SVG. O foco visível segue a mesma regra: champanhe sobre azul-petróleo, bronze sobre marfim.
 
+Um link no meio de um texto é sublinhado (`underline underline-offset-4`). A cor sozinha não o separa do texto em volta (WCAG 1.4.1).
+
 ## 3. Tipografia
 
 | Fonte    | Pesos              | Onde                                                                   | Tamanhos (360 px → desktop)                                                             | Reserva                         |
@@ -60,6 +62,7 @@ Os dois pares proibidos são barrados por teste (`tests/e2e/visual.spec.ts`) em 
 
 - Botões: altura mínima de 48 px, cantos de 10 px (`rounded-botao`).
 - Cards: cantos de 18 a 28 px, conforme a folha do design.
+- Cartão de tratamento aberto: ocupa a linha inteira, e o conteúdo se divide em colunas de 20rem ou mais (uma em 360 px, duas em 768 px, três em 1280 px). Os cartões das outras linhas crescem até a ponta, sem buraco e sem mudar de ordem.
 - Sombras mínimas. A separação vem da cor de fundo e das bordas.
 - Alvos de toque: 44 × 44 px ou mais.
 - Espaçamento: a escala padrão do Tailwind (passos de 4 px). Conteúdo limitado a 72rem a partir de 1280 px (`max-w-conteudo`).
@@ -68,13 +71,13 @@ Os dois pares proibidos são barrados por teste (`tests/e2e/visual.spec.ts`) em 
 
 Tudo é desenhado e aprovado primeiro em 360 × 800 px.
 
-| Nome | Largura          | Para quê                                                     |
-| ---- | ---------------- | ------------------------------------------------------------ |
-| Base | 360 px em diante | Uma coluna, botões com largura total, barra fixa de contato  |
-| `sm` | 640 px (40rem)   | Botões do hero lado a lado                                   |
-| `md` | 768 px (48rem)   | Grades de 2 colunas nos cartões                              |
-| `lg` | 1024 px (64rem)  | Menu completo no topo; Sobre em 2 colunas; a barra fixa some |
-| `xl` | 1280 px (80rem)  | Conteúdo de 72rem centralizado; tipografia no tamanho máximo |
+| Nome | Largura          | Para quê                                                                           |
+| ---- | ---------------- | ---------------------------------------------------------------------------------- |
+| Base | 360 px em diante | Uma coluna, botões com largura total, barra fixa de contato                        |
+| `sm` | 640 px (40rem)   | Botões do hero lado a lado                                                         |
+| `md` | 768 px (48rem)   | Grades de 2 colunas nos cartões                                                    |
+| `lg` | 1024 px (64rem)  | Menu completo no topo; Sobre em 2 colunas; a barra fixa some                       |
+| `xl` | 1280 px (80rem)  | Conteúdo de 72rem centralizado; cartões em 4 colunas; tipografia no tamanho máximo |
 
 ## 6. Movimento
 
@@ -90,18 +93,21 @@ Tudo é desenhado e aprovado primeiro em 360 × 800 px.
 
 ### 6.2 Animações previstas
 
-| Animação                                          | Onde                                            | Gatilho                    | Duração                                                                                                    | Como                                                                        |
-| ------------------------------------------------- | ----------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Abertura do hero, de baixo para cima (decisão 12) | Hero                                            | Carregamento, uma vez      | Tempos e ordem da decisão 12. Cada bloco sobe 24 px com fade. Contrato do botão: `docs/ARCHITECTURE.md` §3 | CSS                                                                         |
-| Arco do selo                                      | Hero                                            | Junto com a subida do selo | Dentro da abertura                                                                                         | `stroke-dashoffset` em CSS. Só a linha em arco em volta da foto, sem dentes |
-| Revelação ao rolar                                | Títulos e fotos, nunca textos longos nem botões | Entrada na tela            | Cerca de 0,6 s                                                                                             | `animation-timeline: view()` ou IntersectionObserver                        |
-| Linha da jornada                                  | Primeira consulta                               | Entrada na tela            | Cerca de 1 s                                                                                               | CSS; vertical no celular                                                    |
-| Contagem dos anos                                 | Faixa do hero                                   | Entrada na tela            | 1,6 s. Não faz parte da abertura nem do prazo de 0,9 s da decisão 12                                       | JS leve. Só se o Dr. confirmar o número; o CRO nunca é animado              |
-| Resposta ao toque                                 | Todos os botões                                 | `:active`                  | 120 ms, `scale(0.97)`                                                                                      | CSS                                                                         |
-| Hover dos cartões                                 | Tratamentos                                     | Hover ou foco              | 200 ms                                                                                                     | CSS; no celular vale a resposta ao toque                                    |
-| Menu em folha                                     | Header, no celular                              | Toque no botão             | 420 ms na entrada, 240 ms na saída                                                                         | `<dialog>` + CSS                                                            |
-| Acordeão                                          | Dúvidas e Tratamentos                           | Toque                      | 240 ms                                                                                                     | `<details>` + `interpolate-size`                                            |
-| Carrossel com encaixe                             | Tratamentos, só no celular                      | Arrasto                    | Segue o dedo                                                                                               | `scroll-snap`, sem rolagem automática                                       |
-| Barra fixa de contato                             | Toda a página, no celular                       | Depois do hero             | Segue a rolagem enquanto os botões do hero saem da tela                                                    | CSS `view-timeline` nos botões do hero; sem suporte, ela só aparece         |
+| Animação                                          | Onde                                            | Gatilho                    | Duração                                                                                                    | Como                                                                                                                         |
+| ------------------------------------------------- | ----------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Abertura do hero, de baixo para cima (decisão 12) | Hero                                            | Carregamento, uma vez      | Tempos e ordem da decisão 12. Cada bloco sobe 24 px com fade. Contrato do botão: `docs/ARCHITECTURE.md` §3 | CSS                                                                                                                          |
+| Arco do selo                                      | Hero                                            | Junto com a subida do selo | Dentro da abertura                                                                                         | `stroke-dashoffset` em CSS. Só a linha em arco em volta da foto, sem dentes                                                  |
+| Revelação ao rolar                                | Títulos e fotos, nunca textos longos nem botões | Entrada na tela            | Cerca de 0,6 s                                                                                             | `animation-timeline: view()` ou IntersectionObserver                                                                         |
+| Linha da jornada                                  | Primeira consulta                               | Entrada na tela            | Cerca de 1 s                                                                                               | CSS; vertical no celular                                                                                                     |
+| Contagem dos anos                                 | Faixa do hero                                   | Entrada na tela            | 1,6 s. Não faz parte da abertura nem do prazo de 0,9 s da decisão 12                                       | JS leve. Só se o Dr. confirmar o número; o CRO nunca é animado                                                               |
+| Resposta ao toque                                 | Todos os botões                                 | `:active`                  | 120 ms, `scale(0.97)`                                                                                      | CSS                                                                                                                          |
+| Hover dos cartões                                 | Tratamentos                                     | Hover ou foco              | 200 ms                                                                                                     | CSS; no celular vale a resposta ao toque                                                                                     |
+| Menu em folha                                     | Header, no celular                              | Toque no botão             | 420 ms na entrada, 240 ms na saída                                                                         | `<dialog>` + CSS                                                                                                             |
+| Acordeão                                          | Dúvidas e Tratamentos                           | Toque                      | 240 ms                                                                                                     | `<details>`: a seta gira e o conteúdo aparece com opacidade e 4 px de subida. A altura abre de uma vez, pela regra 6.1       |
+| Carrossel com encaixe                             | Tratamentos, só no celular                      | Arrasto                    | Segue o dedo                                                                                               | `scroll-snap`, sem rolagem automática                                                                                        |
+| Barra de progresso do carrossel                   | Tratamentos, só no celular                      | Arrasto                    | Segue a rolagem                                                                                            | `scroll-timeline` no carrossel. Decorativa, escondida do leitor de tela. Sem suporte ou com "reduzir movimento", não aparece |
+| Barra fixa de contato                             | Toda a página, no celular                       | Depois do hero             | Segue a rolagem enquanto os botões do hero saem da tela                                                    | CSS `view-timeline` nos botões do hero; sem suporte, ela só aparece                                                          |
+
+Na fase 5 (22/12/2026) entraram o acordeão, o carrossel, a barra de progresso e o hover dos cartões. A revelação ao rolar e a linha da jornada animada ficaram de fora: a linha aparece parada.
 
 No celular, a foto do selo tem 144 px.

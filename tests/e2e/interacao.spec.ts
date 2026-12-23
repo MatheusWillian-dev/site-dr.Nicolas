@@ -131,29 +131,17 @@ test.describe("barra fixa de contato", () => {
 	}, testInfo) => {
 		test.skip(testInfo.project.name === DESKTOP, "a barra some a partir de 1024 px");
 		await page.goto("/");
-		// As seções ainda não têm links (fase 5): o teste põe um, longe do hero e com espaço depois para a página
-		// rolar, e o deixa a 40 px do pé da tela, embaixo de onde a barra fica.
-		await page.evaluate(() => {
-			const link = document.createElement("a");
-			link.href = "#contato";
-			link.textContent = "link de teste";
-			link.id = "link-teste";
-			const antes = document.createElement("div");
-			const depois = document.createElement("div");
-			antes.style.height = "1500px";
-			depois.style.height = "1500px";
-			document.querySelector("#contato")?.append(antes, link, depois);
-			const caixa = link.getBoundingClientRect();
+		// Deixa uma pergunta das Dúvidas a 40 px do pé da tela, embaixo de onde a barra fica, e dá o foco a ela.
+		const pergunta = page.locator("#duvidas summary").first();
+		await pergunta.evaluate((elemento) => {
+			const caixa = elemento.getBoundingClientRect();
 			window.scrollTo(0, caixa.top + window.scrollY - (window.innerHeight - 40));
 		});
 		const barra = page.locator("[data-barra-contato]");
 		await expect(barra).toHaveCSS("visibility", "visible");
-		await page.locator("#link-teste").focus();
-		const [link, caixaBarra] = await Promise.all([
-			page.locator("#link-teste").boundingBox(),
-			barra.boundingBox(),
-		]);
-		expect(link && caixaBarra && link.y + link.height <= caixaBarra.y).toBe(true);
+		await pergunta.focus();
+		const [caixa, caixaBarra] = await Promise.all([pergunta.boundingBox(), barra.boundingBox()]);
+		expect(caixa && caixaBarra && caixa.y + caixa.height <= caixaBarra.y).toBe(true);
 	});
 
 	test("a partir de 1024 px, a barra some", async ({ page }, testInfo) => {

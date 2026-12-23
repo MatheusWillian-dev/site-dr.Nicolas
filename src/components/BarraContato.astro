@@ -2,14 +2,16 @@
 // Barra fixa de contato, só no celular e no tablet (some a partir de 1024 px).
 // `position: sticky` no fim da página: fica presa ao pé da tela e, no fim, para acima do rodapé.
 // Aparece enquanto os botões do hero saem da tela; as regras ficam em src/styles/global.css (.barra-contato).
+// Na grade, o botão ocupa primeiro o que precisa. Se faltar largura (320 px com texto espaçado), o texto dele
+// quebra em duas linhas, em vez de a barra passar da tela.
 import { barraContato } from "../content/inicio";
 import BotaoWhatsApp from "./BotaoWhatsApp.astro";
 ---
 
 <div
 	data-barra-contato
-	class="barra-contato fundo-escuro sticky bottom-2.5 z-10 mx-2.5 mb-2.5 flex items-center justify-between gap-2.5 rounded-2xl bg-secundaria py-2.5 pr-2.5 pl-3.5 lg:hidden"
+	class="barra-contato fundo-escuro sticky bottom-2.5 z-10 mx-2.5 mb-2.5 grid grid-cols-[minmax(min-content,1fr)_auto] items-center gap-2.5 rounded-2xl bg-secundaria py-2.5 pr-2.5 pl-3.5 lg:hidden"
 >
 	<span class="text-legenda leading-snug font-medium text-base">{barraContato.texto}</span>
-	<BotaoWhatsApp fundo="escuro" class="min-h-12 shrink-0 px-4">{barraContato.botao}</BotaoWhatsApp>
+	<BotaoWhatsApp fundo="escuro" class="min-h-12 px-4">{barraContato.botao}</BotaoWhatsApp>
 </div>

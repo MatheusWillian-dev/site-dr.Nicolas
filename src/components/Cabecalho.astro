@@ -3,20 +3,29 @@
 // O HTML abre e fecha o menu sozinho (`command` e `commandfor`; `closedby="any"` fecha com Esc e com toque fora).
 // src/scripts/menu.ts fecha o menu ao tocar num link e cobre navegadores sem esses atributos.
 // A partir de 1024 px (`lg`), os links ficam no próprio topo e o botão do menu some.
+// Fora da página inicial (`naInicial={false}`), os links levam às seções da página inicial.
 import { cabecalho, hero, navegacao } from "../content/inicio";
 import { profissional } from "../data/profissional";
 import BotaoWhatsApp from "./BotaoWhatsApp.astro";
+
+interface Props {
+	naInicial?: boolean;
+}
+
+const { naInicial = true } = Astro.props;
+const prefixo = naInicial ? "" : "/";
+const links = navegacao.map((item) => ({ ...item, href: `${prefixo}${item.href}` }));
 ---
 
 <header class="mx-auto flex max-w-conteudo items-center justify-between gap-6 px-5 py-4 lg:py-5">
-	<a href="#topo" class="flex min-h-11 flex-col justify-center gap-0.5 text-base no-underline">
+	<a href={naInicial ? "#topo" : "/"} class="flex min-h-11 flex-col justify-center gap-0.5 text-base no-underline">
 		<span class="font-titulo text-[1.3125rem] leading-none tracking-[-0.01em] lg:text-2xl">{profissional.nome}</span>
 		<span class="text-[0.8125rem] leading-tight text-texto-claro">{cabecalho.subtitulo}</span>
 	</a>
 
 	<nav aria-label="Menu principal" class="hidden items-center gap-1 lg:flex">
 		{
-			navegacao.map((item) => (
+			links.map((item) => (
 				<a href={item.href} class="flex min-h-11 items-center px-3.5 font-medium text-base no-underline">
 					{item.rotuloCurto ?? item.rotulo}
 				</a>
@@ -55,7 +64,7 @@ import BotaoWhatsApp from "./BotaoWhatsApp.astro";
 			<nav aria-label="Menu principal">
 				<ul class="flex flex-col">
 					{
-						navegacao.map((item) => (
+						links.map((item) => (
 							<li>
 								<a
 									href={item.href}

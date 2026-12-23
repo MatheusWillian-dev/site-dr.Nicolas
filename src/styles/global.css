@@ -128,6 +128,19 @@
 	}
 }
 
+@keyframes revelar {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+@keyframes progresso-carrossel {
+	from {
+		transform: scaleX(0.25);
+	}
+}
+
 @keyframes barra-aparece {
 	from {
 		opacity: 0;
@@ -177,6 +190,115 @@
 				transparent 12px 24px
 			),
 			color-mix(in srgb, var(--color-base) 5%, transparent);
+	}
+
+	/* O mesmo espaço reservado, sobre marfim (Sobre, no celular). */
+	.foto-pendente-clara {
+		background: repeating-linear-gradient(
+			135deg,
+			color-mix(in srgb, var(--color-secundaria) 10%, transparent) 0 12px,
+			color-mix(in srgb, var(--color-secundaria) 4%, transparent) 12px 24px
+		);
+	}
+
+	/* Cartões de tratamento: no hover ou com o foco dentro, a borda escurece e surge uma sombra leve (200 ms). */
+	.cartao:hover,
+	.cartao:has(:focus-visible) {
+		border-color: color-mix(in srgb, var(--color-secundaria) 45%, transparent);
+		box-shadow: 0 10px 28px color-mix(in srgb, var(--color-secundaria) 8%, transparent);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.cartao {
+			transition:
+				border-color 200ms var(--ease-premium),
+				box-shadow 200ms var(--ease-premium);
+		}
+	}
+
+	/* src/scripts/tratamentos.ts leva até o cartão com foco ou recém-aberto; com "reduzir movimento", sem deslizar. */
+	@media (prefers-reduced-motion: no-preference) {
+		.carrossel {
+			scroll-behavior: smooth;
+		}
+	}
+
+	/* No carrossel, os cartões fechados ficam da mesma altura; com um aberto, os outros não esticam junto. */
+	@media (width < 48rem) {
+		.carrossel:has(.acordeao[open]) {
+			align-items: start;
+		}
+	}
+
+	/* Linha que liga os passos da primeira consulta: vertical no celular, horizontal a partir de 1024 px. */
+	.jornada::before {
+		content: "";
+		position: absolute;
+		top: 20px;
+		bottom: 20px;
+		left: 17px;
+		width: 2px;
+		background-color: var(--color-borda);
+	}
+
+	@media (width >= 64rem) {
+		.jornada::before {
+			top: 0;
+			right: 0;
+			bottom: auto;
+			left: 0;
+			width: auto;
+			height: 2px;
+		}
+	}
+
+	/* Acordeão (<details>): sem o marcador do navegador; a seta gira e o conteúdo aparece em 240 ms.
+	   Só opacidade e posição se mexem (§6.1): a altura abre de uma vez. */
+	.acordeao > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.acordeao[open] > summary .seta {
+		transform: rotate(180deg);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.acordeao .seta {
+			transition: transform 240ms var(--ease-premium);
+		}
+
+		.acordeao[open] > .acordeao-conteudo {
+			animation: revelar 240ms var(--ease-premium);
+		}
+	}
+
+	/* Barra de progresso do carrossel de tratamentos: segue a rolagem lateral, só no celular.
+	   Sem suporte a animação ligada à rolagem, ou com "reduzir movimento", ela não aparece. */
+	.progresso-carrossel {
+		display: none;
+	}
+
+	@supports (animation-timeline: scroll()) and (timeline-scope: --a) {
+		@media (prefers-reduced-motion: no-preference) and (width < 48rem) {
+			[data-tratamentos] {
+				timeline-scope: --carrossel;
+			}
+
+			.carrossel {
+				scroll-timeline: --carrossel inline;
+			}
+
+			.progresso-carrossel {
+				display: block;
+			}
+
+			.progresso-carrossel > div {
+				transform-origin: left;
+				animation: progresso-carrossel linear both;
+				animation-duration: auto;
+				animation-timeline: --carrossel;
+			}
+		}
 	}
 
 	/* Menu do celular: <dialog> que sobe de baixo, 420 ms na entrada e 240 ms na saída. */

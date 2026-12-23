@@ -1,0 +1,24 @@
+---
+// Seta para baixo dos cartões que abrem no lugar (<details>). Gira 180° quando o cartão está aberto (.seta).
+interface Props {
+	tamanho?: number;
+}
+
+const { tamanho = 20 } = Astro.props;
+---
+
+<svg
+	class="seta shrink-0"
+	width={tamanho}
+	height={tamanho}
+	viewBox="0 0 24 24"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="2"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+	focusable="false"
+>
+	<path d="M6 9l6 6 6-6"></path>
+</svg>

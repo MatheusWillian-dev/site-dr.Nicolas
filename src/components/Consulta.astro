@@ -1,0 +1,27 @@
+---
+// Primeira consulta: passos com uma linha que os liga. Vertical no celular; a partir de 1024 px, horizontal,
+// com os números sobre a linha, como no design. A lista não mostra marcador, então o leitor de tela lê o número
+// do círculo, e o `role="list"` mantém o papel de lista no Safari.
+import { consulta } from "../content/inicio";
+---
+
+<section id="consulta" class="mx-auto flex max-w-conteudo flex-col gap-6 px-5 pt-9 pb-8 lg:gap-10 lg:py-20">
+	<h2 class="tracking-[-0.01em]">{consulta.titulo}</h2>
+	<ol role="list" class="jornada relative flex flex-col gap-6.5 lg:grid lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+		{
+			consulta.passos.map((passo, indice) => (
+				<li class="relative grid grid-cols-[36px_minmax(0,1fr)] gap-4 lg:flex lg:flex-col lg:gap-3.5">
+					<span
+						class="flex size-9 items-center justify-center rounded-full bg-secundaria font-medium text-base lg:-mt-[21px] lg:size-10 lg:text-[1.0625rem]"
+					>
+						{indice + 1}
+					</span>
+					<div class="flex flex-col gap-1 pt-1.5 lg:gap-3.5 lg:pt-0">
+						<h3 class="leading-[1.3]">{passo.titulo}</h3>
+						<p>{passo.texto}</p>
+					</div>
+				</li>
+			))
+		}
+	</ol>
+</section>

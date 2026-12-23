@@ -1,0 +1,55 @@
+---
+// Contato: horários, o próximo passo e o botão do WhatsApp, o único contato do site (decisão 20).
+// O Instagram é só um link externo; o site não carrega nada dele.
+import { contato } from "../content/inicio";
+import { instagram } from "../data/contato";
+import BotaoWhatsApp from "./BotaoWhatsApp.astro";
+---
+
+<section
+	id="contato"
+	class="mx-auto flex max-w-conteudo flex-col gap-4.5 px-5 pt-2 pb-12 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-18 lg:gap-y-8 lg:pt-0 lg:pb-24"
+>
+	<div class="flex min-w-0 flex-col gap-4.5 lg:flex-[1_1_420px] lg:gap-5">
+		<h2 class="tracking-[-0.01em]">{contato.titulo}</h2>
+		<h3 class="sr-only">{contato.rotuloHorarios}</h3>
+		<dl class="flex max-w-[460px] flex-col">
+			{
+				contato.horarios.map((linha) => (
+					<div class="grid grid-cols-[132px_minmax(0,1fr)] gap-3 border-t border-borda py-3 last:border-b lg:grid-cols-[180px_minmax(0,1fr)] lg:py-3.5">
+						<dt class="text-legenda lg:text-[1rem]">{linha.dia}</dt>
+						<dd class="text-[0.9375rem] font-medium lg:text-[1.0625rem]">{linha.horario}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</div>
+
+	<div class="flex min-w-0 flex-col gap-3 lg:max-w-[480px] lg:flex-[1_1_380px] lg:gap-4">
+		<p>{contato.proximosPassos}</p>
+		<BotaoWhatsApp fundo="claro" class="min-h-14 px-7 sm:self-start">{contato.botao}</BotaoWhatsApp>
+		<a
+			href={instagram.url}
+			rel="noopener noreferrer"
+			class="flex min-h-12 items-center justify-center gap-2.5 font-medium text-secundaria no-underline sm:self-start"
+		>
+			<svg
+				width="20"
+				height="20"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				focusable="false"
+			>
+				<rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect>
+				<circle cx="12" cy="12" r="4"></circle>
+				<circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"></circle>
+			</svg>
+			{contato.instagram}
+		</a>
+	</div>
+</section>

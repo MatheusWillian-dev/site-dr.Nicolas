@@ -23,7 +23,7 @@ function linksWhatsAppForaDaRegra(html: string, mensagem: string): string[] {
 	);
 	return hrefs.filter((href) => {
 		const url = URL.parse(href);
-		if (!url || url.hostname !== "wa.me") return true;
+		if (url?.hostname !== "wa.me") return true;
 		const parametros = [...url.searchParams.keys()];
 		return parametros.length !== 1 || url.searchParams.get("text") !== mensagem;
 	});
@@ -32,8 +32,8 @@ function linksWhatsAppForaDaRegra(html: string, mensagem: string): string[] {
 export const TERMOS_VETADOS: { regra: string; padrao: RegExp }[] = [
 	{ regra: "gratuito (arts. 20 e 44)", padrao: /gratuit|\bgratis\b/ },
 	{ regra: "sem compromisso (art. 20)", padrao: /sem\s+compromisso/ },
-	{ regra: "preço (art. 44)", padrao: /\bprecos?\b/ },
-	{ regra: "parcelamento (art. 44)", padrao: /parcel/ },
+	{ regra: "preço (art. 44)", padrao: /\bprecos?\b|r\$\s*\d/ },
+	{ regra: "parcelamento (art. 44)", padrao: /parcel|\bsem\s+juros\b/ },
 	{
 		regra: "forma de pagamento (art. 44)",
 		padrao: /formas?\s+de\s+pagamento|\bpix\b|cartao\s+de\s+credito|cartoes\s+de\s+credito/,
@@ -43,11 +43,18 @@ export const TERMOS_VETADOS: { regra: string; padrao: RegExp }[] = [
 	{ regra: "barato (art. 44)", padrao: /\bbarat/ },
 	{ regra: "brinde ou sorteio (art. 20, VIII e X)", padrao: /\bbrindes?\b|\bsorteios?\b/ },
 	{ regra: "garantia de resultado (art. 44)", padrao: /garant/ },
+	{ regra: "promessa de ausência de dor (art. 44, I)", padrao: /\bsem\s+dor\b|\bindolor/ },
+	{ regra: "promessa de duração (art. 44, I)", padrao: /\bpara\s+sempre\b/ },
 	{
 		regra: "superlativo (art. 44)",
 		padrao: /\bmelhor(es)?\s+(dentistas?|cirurgi|clinicas?|consultorios?|profissiona)/,
 	},
 	{ regra: "especialista sem registro no CRO-SP", padrao: /especialista|especializad/ },
+	// Estavam no design. Só voltam com o comprovante do CRO-SP (docs/COMPLIANCE.md §3).
+	{ regra: "especialidade sem registro no CRO-SP", padrao: /implantodon|\bilapeo\b/ },
+	// Fatos que o Dr. ainda não confirmou (docs/COMPLIANCE.md §1 e §5). Tire a linha quando ele confirmar.
+	{ regra: "consultório sem endereço confirmado", padrao: /\bconsultorio/ },
+	{ regra: "urgência 24 horas sem confirmação", padrao: /\b24\s*horas\b|\b24h\b/ },
 	{
 		regra: "antes e depois sem TCLE e sem consulta ao CRO",
 		padrao: /antes\s*(,\s*durante\s+)?e\s+depois|antes\s*\/\s*depois/,
@@ -56,6 +63,18 @@ export const TERMOS_VETADOS: { regra: string; padrao: RegExp }[] = [
 	// Pedido do Dr. (decisão 17 de docs/DECISOES.md): o nome "Santa Rita" nunca aparece no site.
 	{ regra: "Santa Rita (pedido do Dr.)", padrao: /\bsanta\s+rita\b/ },
 ];
+
+/** Áreas de atuação citadas no site. Antes delas vem "clínico geral" (art. 43, §1º; docs/COMPLIANCE.md §3). */
+const AREAS_DE_ATUACAO = /lentes? em resina|implantes?|protese|clareamento/;
+
+/** A primeira área de atuação do texto precisa vir depois de "clínico geral". */
+function areaSemClinicoGeral(textoNormalizado: string): string | undefined {
+	const area = AREAS_DE_ATUACAO.exec(textoNormalizado);
+	if (!area) return undefined;
+	const clinicoGeral = textoNormalizado.indexOf("clinico geral");
+	if (clinicoGeral !== -1 && clinicoGeral < area.index) return undefined;
+	return textoNormalizado.slice(Math.max(0, area.index - 40), area.index + area[0].length + 40);
+}
 
 export function normalizar(texto: string): string {
 	return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ");
@@ -101,7 +120,9 @@ export function verificarTexto(texto: string): Violacao[] {
 
 export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
 	const conteudo = semCodigo(html);
-	const violacoes = termosVetados(conteudo);
+	const visivel = textoVisivel(html);
+	// Procura no HTML, por causa dos atributos e metadados, e no texto sem tags, onde um termo partido se junta.
+	const violacoes = termosVetados(`${conteudo}\n${visivel}`);
 
 	// O único contato do site é o WhatsApp do Dr.: nada de telefone nem e-mail.
 	if (/href\s*=\s*["']?\s*tel:/i.test(conteudo)) {
@@ -116,7 +137,7 @@ export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
 	}
 
 	// Identificação obrigatória em toda página (art. 43).
-	const texto = normalizar(textoVisivel(html));
+	const texto = normalizar(visivel);
 	if (!texto.includes(normalizar(opcoes.nomeCompleto))) {
 		violacoes.push({ regra: "identificação", detalhe: "falta o nome completo do profissional" });
 	}
@@ -125,6 +146,19 @@ export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
 	}
 	if (!texto.includes("cirurgiao-dentista")) {
 		violacoes.push({ regra: "identificação", detalhe: 'falta a expressão "cirurgião-dentista"' });
+	}
+
+	// Área de atuação só depois de "clínico geral", no texto e no título e na descrição que o Google mostra.
+	const titulo = /<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? "";
+	const descricao = /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i.exec(html)?.[1] ?? "";
+	for (const trecho of [texto, normalizar(titulo), normalizar(descricao)]) {
+		const achado = areaSemClinicoGeral(trecho);
+		if (achado) violacoes.push({ regra: "clínico geral antes das áreas de atuação", detalhe: achado });
+	}
+
+	// Toda página leva o link da política de privacidade (docs/COMPLIANCE.md §5, rodapé).
+	if (!/href\s*=\s*["']\/privacidade\/?(#[^"']*)?["']/i.test(conteudo)) {
+		violacoes.push({ regra: "política de privacidade", detalhe: "falta o link para /privacidade/" });
 	}
 
 	const temNoindex = /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html);

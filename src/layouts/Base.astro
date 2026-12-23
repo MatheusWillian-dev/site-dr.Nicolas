@@ -1,6 +1,10 @@
 ---
+// Layout de toda página: metadados, `noindex`, fontes e rodapé com a identificação do profissional.
+// Só a fonte do H1 é pré-carregada (docs/DESIGN_SYSTEM.md §3).
+// O corpo é uma coluna com a altura da tela: numa página curta (404), o `main` cresce e o rodapé encosta no pé.
 import { Font } from "astro:assets";
-import { indexavel, profissional } from "../data/profissional";
+import Rodape from "../components/Rodape.astro";
+import { indexavel } from "../data/profissional";
 import { cores } from "../styles/cores";
 import "../styles/global.css";
 
@@ -22,16 +26,11 @@ const { title, description } = Astro.props;
 		{!indexavel && <meta name="robots" content="noindex, nofollow" />}
 		<meta name="theme-color" content={cores.secundaria} />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-		<!-- Só a fonte do H1 é pré-carregada (docs/DESIGN_SYSTEM.md §3). -->
 		<Font cssVariable="--font-fraunces" preload />
 		<Font cssVariable="--font-inter" />
 	</head>
-	<body>
+	<body class="flex min-h-svh flex-col">
 		<slot />
-		<footer class="border-t border-borda py-6 text-legenda">
-			<p class="mx-auto max-w-conteudo px-5">
-				{profissional.profissao}: {profissional.nomeCompleto}, {profissional.cro}
-			</p>
-		</footer>
+		<Rodape />
 	</body>
 </html>
