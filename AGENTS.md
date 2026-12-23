@@ -17,7 +17,8 @@ Tudo em português do Brasil: textos do site, documentos, nomes no código e men
 5. Conforme a tarefa:
    - texto, imagem, metadado, link ou dado pessoal: [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md);
    - cor, fonte, layout ou animação: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md);
-   - código, dependência, teste, segurança ou publicação: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+   - código, dependência, teste ou segurança: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md);
+   - publicação, domínio ou site no ar: [`docs/PUBLICACAO.md`](docs/PUBLICACAO.md).
 
 ## Hierarquia
 

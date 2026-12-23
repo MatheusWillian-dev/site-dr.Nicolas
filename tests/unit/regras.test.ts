@@ -121,6 +121,11 @@ describe("verificarHtml", () => {
 	it.each([
 		["a descrição", '<meta name="description" content="Implantes e clareamento.">'],
 		["o título", "<title>Implantes e clareamento</title>"],
+		["a prévia do link", '<meta property="og:description" content="Implantes e clareamento.">'],
+		[
+			"os dados estruturados",
+			'<script type="application/ld+json">{"description":"Implantes e clareamento."}</script>',
+		],
 	])("confere também %s da página", (_caso, tag) => {
 		const head = `<meta name="robots" content="noindex">${tag}`;
 		const regras = verificarHtml(pagina("<p>Oi</p>", head), OPCOES).map((v) => v.regra);
@@ -155,6 +160,13 @@ describe("verificarTexto", () => {
 		const regras = verificarTexto("# Dr. Nicolas\nAtende na Santa Rita, com desconto.").map((v) => v.regra);
 		expect(regras.join(" | ")).toContain("Santa Rita");
 		expect(regras.join(" | ")).toContain("desconto");
+	});
+
+	it('exige "clínico geral" antes das áreas de atuação também no llms.txt', () => {
+		expect(verificarTexto("# Dr. Nicolas\nImplantes e próteses.").map((v) => v.regra)).toEqual([
+			"clínico geral antes das áreas de atuação",
+		]);
+		expect(verificarTexto("# Dr. Nicolas\nClínico geral: implantes e próteses.")).toEqual([]);
 	});
 
 	it("aceita um arquivo sem termos vetados", () => {

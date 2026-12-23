@@ -1,19 +1,24 @@
 ---
 // Layout de toda página: metadados, `noindex`, fontes e rodapé com a identificação do profissional.
 // Só a fonte do H1 é pré-carregada (docs/DESIGN_SYSTEM.md §3).
+// Endereço canônico e prévia do link só saem na publicação, quando o endereço final existe (docs/ARCHITECTURE.md §6).
 // O corpo é uma coluna com a altura da tela: numa página curta (404), o `main` cresce e o rodapé encosta no pé.
 import { Font } from "astro:assets";
 import Rodape from "../components/Rodape.astro";
-import { indexavel } from "../data/profissional";
+import { indexavel, profissional } from "../data/profissional";
+import { imagemDoLink } from "../seo/imagem-do-link";
 import { cores } from "../styles/cores";
 import "../styles/global.css";
 
 interface Props {
 	title: string;
 	description: string;
+	/** Endereço da página no site. A 404 não tem: ela responde por qualquer endereço errado. */
+	caminho?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, caminho } = Astro.props;
+const completo = (endereco: string) => new URL(endereco, Astro.site).href;
 ---
 
 <!doctype html>
@@ -24,6 +29,23 @@ const { title, description } = Astro.props;
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		{!indexavel && <meta name="robots" content="noindex, nofollow" />}
+		{
+			caminho && Astro.site && (
+				<Fragment>
+					<link rel="canonical" href={completo(caminho)} />
+					<meta property="og:type" content="website" />
+					<meta property="og:site_name" content={profissional.nome} />
+					<meta property="og:locale" content="pt_BR" />
+					<meta property="og:url" content={completo(caminho)} />
+					<meta property="og:title" content={title} />
+					<meta property="og:description" content={description} />
+					<meta property="og:image" content={completo(imagemDoLink.caminho)} />
+					<meta property="og:image:width" content={String(imagemDoLink.largura)} />
+					<meta property="og:image:height" content={String(imagemDoLink.altura)} />
+					<meta property="og:image:alt" content={imagemDoLink.alt} />
+				</Fragment>
+			)
+		}
 		<meta name="theme-color" content={cores.secundaria} />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<Font cssVariable="--font-fraunces" preload />

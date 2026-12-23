@@ -1,0 +1,76 @@
+name: Publicar
+
+# Põe o site no ar, na Cloudflare. Só roda quando o dono aperta "Run workflow" (docs/PUBLICACAO.md).
+# Decisão 10: sai só da main, e só depois de o CI passar neste mesmo commit.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  montar:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Falha enquanto houver pendência (docs/COMPLIANCE.md §6).
+      - run: npm run build
+        env:
+          SITE_RELEASE: "1"
+          SITE_URL: ${{ vars.SITE_URL }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  # Trabalho separado, sem as dependências do site e sem cache: só o wrangler roda ao lado da chave da Cloudflare.
+  enviar:
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      # A versão é exata, para o envio não mudar sozinho.
+      - run: npx --yes wrangler@4.177.0 deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # Trabalho separado: na primeira publicação ele falha até o domínio ser ligado, e dá para repetir só ele.
+  conferir:
+    needs: enviar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - run: npm run test:publicacao -- "$SITE_URL"
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}

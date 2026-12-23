@@ -1,5 +1,4 @@
-// Cabeçalhos e robots.txt (fase 6): regras em docs/ARCHITECTURE.md §5 e §6.
-import { readFileSync } from "node:fs";
+// Cabeçalhos (fase 6): regras em docs/ARCHITECTURE.md §5 e §6.
 import { describe, expect, it } from "vitest";
 import { indexavel } from "../../src/data/profissional";
 import { cabecalhosDe, lerCabecalhos, lerCabecalhosDoSite } from "../cabecalhos";
@@ -48,13 +47,5 @@ describe("public/_headers", () => {
 		);
 		expect(cabecalhosDe(regras, "/")["cache-control"]).toBeUndefined();
 		expect(cabecalhosDe(regras, "/favicon.svg")["cache-control"]).toBeUndefined();
-	});
-});
-
-describe("public/robots.txt", () => {
-	it("não bloqueia nada: bloqueado, o robô não leria o noindex", () => {
-		const robots = readFileSync("public/robots.txt", "utf8");
-		expect(robots).toMatch(/^User-agent: \*$/m);
-		expect(robots).not.toMatch(/^Disallow:\s*\S/m);
 	});
 });

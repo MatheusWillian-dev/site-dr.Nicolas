@@ -12,7 +12,8 @@ Cada regra tem uma única fonte, indicada na tabela abaixo. Se dois documentos s
 | [`PENDENCIAS.md`](PENDENCIAS.md)                                                       | Roteiro, fase atual, perguntas para o Dr., validações externas e aprovações escritas           |
 | [`COMPLIANCE.md`](COMPLIANCE.md)                                                       | Regras de conteúdo: CFO/CRO e LGPD                                                             |
 | [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)                                                 | Cores, contraste, fontes, formas e movimento                                                   |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md)                                                   | Stack, estrutura, orçamentos, segurança, testes e publicação                                   |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md)                                                   | Stack, estrutura, orçamentos, segurança, SEO e testes                                          |
+| [`PUBLICACAO.md`](PUBLICACAO.md)                                                       | Como publicar, conferir, vigiar, voltar atrás e tirar do ar; domínio, contas e acessos         |
 | [`TESTE-CELULAR.md`](TESTE-CELULAR.md)                                                 | Roteiro do teste no celular de verdade e com leitor de tela, com os resultados                 |
 | [`../src/data/profissional.ts`](../src/data/profissional.ts)                           | Nome, profissão e CRO do Dr.; `indexavel`, que liga o `noindex`                                |
 | [`../tests/compliance/regras.ts`](../tests/compliance/regras.ts)                       | Termos vetados que o teste barra                                                               |

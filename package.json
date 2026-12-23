@@ -18,6 +18,8 @@
 		"test:compliance": "vitest run tests/compliance",
 		"test:e2e": "playwright test",
 		"test:desempenho": "node tests/desempenho/medir.ts",
+		"test:publicacao": "node tests/publicacao/conferir.ts",
+		"imagem-do-link": "node ferramentas/imagem-do-link.ts",
 		"verify": "npm run lint && npm run check && npm run test && npm run build && npm run test:compliance && npm run test:e2e"
 	},
 	"dependencies": {

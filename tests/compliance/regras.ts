@@ -67,14 +67,24 @@ export const TERMOS_VETADOS: { regra: string; padrao: RegExp }[] = [
 /** Áreas de atuação citadas no site. Antes delas vem "clínico geral" (art. 43, §1º; docs/COMPLIANCE.md §3). */
 const AREAS_DE_ATUACAO = /lentes? em resina|implantes?|protese|clareamento/;
 
-/** A primeira área de atuação do texto precisa vir depois de "clínico geral". */
-function areaSemClinicoGeral(textoNormalizado: string): string | undefined {
-	const area = AREAS_DE_ATUACAO.exec(textoNormalizado);
-	if (!area) return undefined;
-	const clinicoGeral = textoNormalizado.indexOf("clinico geral");
-	if (clinicoGeral !== -1 && clinicoGeral < area.index) return undefined;
-	return textoNormalizado.slice(Math.max(0, area.index - 40), area.index + area[0].length + 40);
+/** Em cada trecho, a primeira área de atuação precisa vir depois de "clínico geral". */
+function areasSemClinicoGeral(trechos: string[]): Violacao[] {
+	return trechos.map(normalizar).flatMap((trecho) => {
+		const area = AREAS_DE_ATUACAO.exec(trecho);
+		if (!area) return [];
+		const clinicoGeral = trecho.indexOf("clinico geral");
+		if (clinicoGeral !== -1 && clinicoGeral < area.index) return [];
+		const detalhe = trecho.slice(Math.max(0, area.index - 40), area.index + area[0].length + 40);
+		return [{ regra: "clínico geral antes das áreas de atuação", detalhe }];
+	});
 }
+
+/** O que os buscadores e a prévia do link mostram: título, descrições e dados estruturados. */
+const FORA_DA_PAGINA = [
+	/<title[^>]*>([^<]*)<\/title>/gi,
+	/<meta[^>]+(?:name|property)=["'](?:description|og:[a-z_:]+)["'][^>]+content=["']([^"']*)["']/gi,
+	/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi,
+];
 
 export function normalizar(texto: string): string {
 	return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ");
@@ -113,9 +123,9 @@ function termosVetados(conteudo: string): Violacao[] {
 	return violacoes;
 }
 
-/** Arquivos de texto publicados que não são HTML (llms.txt, robots.txt, sitemap): só os termos vetados. */
+/** Arquivos de texto publicados que não são HTML: llms.txt, robots.txt e sitemap. */
 export function verificarTexto(texto: string): Violacao[] {
-	return termosVetados(texto);
+	return [...termosVetados(texto), ...areasSemClinicoGeral([texto])];
 }
 
 export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
@@ -148,13 +158,8 @@ export function verificarHtml(html: string, opcoes: Opcoes): Violacao[] {
 		violacoes.push({ regra: "identificação", detalhe: 'falta a expressão "cirurgião-dentista"' });
 	}
 
-	// Área de atuação só depois de "clínico geral", no texto e no título e na descrição que o Google mostra.
-	const titulo = /<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? "";
-	const descricao = /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i.exec(html)?.[1] ?? "";
-	for (const trecho of [texto, normalizar(titulo), normalizar(descricao)]) {
-		const achado = areaSemClinicoGeral(trecho);
-		if (achado) violacoes.push({ regra: "clínico geral antes das áreas de atuação", detalhe: achado });
-	}
+	const foraDaPagina = FORA_DA_PAGINA.flatMap((padrao) => [...html.matchAll(padrao)].map(([, t]) => t ?? ""));
+	violacoes.push(...areasSemClinicoGeral([visivel, ...foraDaPagina]));
 
 	// Toda página leva o link da política de privacidade (docs/COMPLIANCE.md §5, rodapé).
 	if (!/href\s*=\s*["']\/privacidade\/?(#[^"']*)?["']/i.test(conteudo)) {

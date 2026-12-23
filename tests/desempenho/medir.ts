@@ -1,5 +1,6 @@
 // Mede o build de dist/ e sai com erro se algo passar do limite: pisos da decisão 8 e tetos de docs/ARCHITECTURE.md §4.
 // Rode depois do build, com o computador livre e sem outra prévia aberta: `npm run test:desempenho`.
+// Com um endereço, mede o site no ar: `npm run test:desempenho -- https://exemplo.com.br`.
 // Os relatórios do Lighthouse ficam em test-results/desempenho/, fora do git.
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
@@ -9,6 +10,7 @@ import { type Browser, chromium } from "@playwright/test";
 import { preview } from "astro";
 import lighthouse, { desktopConfig } from "lighthouse";
 import { indexavel } from "../../src/data/profissional.ts";
+import { lerEndereco } from "../../src/integracoes/endereco.ts";
 import { type Medida, mediana, reprovadas } from "./avaliar.ts";
 
 const PORTA_DO_CHROMIUM = 9333;
@@ -179,10 +181,13 @@ function medirTamanhos(): Medida[] {
 		Number((textos.reduce((soma, texto) => soma + gzipSync(texto).length, 0) / KB).toFixed(1));
 	const html = readFileSync(join(DIST, "index.html"), "utf8");
 	const doSite = (endereco: string) => readFileSync(join(DIST, endereco), "utf8");
-	const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(([, atributos, texto]) => {
-		const endereco = /\bsrc="([^"]+)"/.exec(atributos ?? "")?.[1];
-		return endereco ? doSite(endereco) : (texto ?? "");
-	});
+	// Os dados estruturados também usam <script>, mas o navegador não os executa.
+	const scripts = [...html.matchAll(/<script\b(?![^>]*ld\+json)([^>]*)>([\s\S]*?)<\/script>/g)].map(
+		([, atributos, texto]) => {
+			const endereco = /\bsrc="([^"]+)"/.exec(atributos ?? "")?.[1];
+			return endereco ? doSite(endereco) : (texto ?? "");
+		},
+	);
 	const folhas = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(([tag]) =>
 		doSite(/\bhref="([^"]+)"/.exec(tag)?.[1] ?? ""),
 	);
@@ -218,13 +223,17 @@ function relatar(onde: string, medidas: Medida[]): string[] {
 
 mkdirSync(RELATORIOS, { recursive: true });
 const inicio = Date.now();
-const servidor = await preview({ logLevel: "error", server: { host: "127.0.0.1", port: 4322 } });
-const base = `http://127.0.0.1:${servidor.port}`;
+const noAr = lerEndereco(process.argv[2]);
+const servidor = noAr
+	? undefined
+	: await preview({ logLevel: "error", server: { host: "127.0.0.1", port: 4322 } });
+const base = noAr ?? `http://127.0.0.1:${servidor?.port}`;
 const navegador = await chromium.launch({
 	channel: "chromium",
 	args: [`--remote-debugging-port=${PORTA_DO_CHROMIUM}`],
 });
-const falhas = relatar("tamanhos, página inicial", medirTamanhos());
+// Os tamanhos saem de dist/, que pode não ser o que está no ar.
+const falhas = noAr ? [] : relatar("tamanhos, página inicial", medirTamanhos());
 let indiceDaMaquina = Number.NaN;
 try {
 	for (const perfil of PERFIS) {
@@ -242,9 +251,9 @@ try {
 	falhas.push(...relatar("celular, página inicial em uso", uso));
 } finally {
 	await navegador.close();
-	await servidor.stop();
+	await servidor?.stop();
 }
-const condicoes = `${new Date().toLocaleDateString("pt-BR")}, em ${Math.round((Date.now() - inicio) / 1000)} s: ${process.platform}, ${cpus().length} núcleos, índice de velocidade ${indiceDaMaquina}, Node ${process.version}, Chromium ${navegador.version()}, prévia local sem compressão, mediana de ${RODADAS} rodadas (toques: ${RODADAS_DE_USO}).`;
+const condicoes = `${new Date().toLocaleDateString("pt-BR")}, em ${Math.round((Date.now() - inicio) / 1000)} s: ${process.platform}, ${cpus().length} núcleos, índice de velocidade ${indiceDaMaquina}, Node ${process.version}, Chromium ${navegador.version()}, ${noAr ? `no ar em ${noAr}` : "prévia local sem compressão"}, mediana de ${RODADAS} rodadas (toques: ${RODADAS_DE_USO}).`;
 console.log(`\n${condicoes}`);
 // No GitHub, os números aparecem na página da execução, sem abrir o registro.
 if (process.env.GITHUB_ACTIONS)

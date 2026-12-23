@@ -123,6 +123,15 @@ describe("modo release: projeto inteiro", () => {
 		);
 	});
 
+	it("barra a publicação sem o endereço final do site", () => {
+		raiz = mkdtempSync(join(tmpdir(), "release-"));
+		gravar("src/a.ts", "export const a = 1;");
+		gravar("dist/index.html", pagina("<p>Oi</p>").conteudo);
+		const semEndereco = { motivo: "endereço final do site ausente", onde: "SITE_URL" };
+		expect(verificarRelease(raiz, join(raiz, "dist"))).toContainEqual(semEndereco);
+		expect(verificarRelease(raiz, join(raiz, "dist"), "https://example.com")).not.toContainEqual(semEndereco);
+	});
+
 	it("funciona sem a pasta public/, que ainda não existe", () => {
 		raiz = mkdtempSync(join(tmpdir(), "release-"));
 		gravar("src/a.ts", "export const a = 1;");

@@ -1,5 +1,6 @@
 // Modo de publicação (docs/COMPLIANCE.md §6). Com SITE_RELEASE=1, o build falha enquanto houver texto ou dado
-// que o Dr. não validou, dado provisório, espaço reservado no HTML ou página sem o link da política de privacidade.
+// que o Dr. não validou, dado provisório, espaço reservado no HTML, página sem o link da política de privacidade ou
+// falta do endereço final do site.
 // Sem SITE_RELEASE=1, nada muda: o site em construção continua saindo com os marcadores, sempre com noindex.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -74,8 +75,8 @@ function lerArquivos(pasta: string, raiz: string, aceita: (caminho: string) => b
 	});
 }
 
-/** Junta os bloqueios da fonte (`src/`, menos esta pasta, e `public/`), dos dados e do que sai em `dist/`. */
-export function verificarRelease(raiz: string, dist: string): Bloqueio[] {
+/** Junta os bloqueios da fonte (`src/`, menos esta pasta, e `public/`), dos dados, do endereço e do que sai em `dist/`. */
+export function verificarRelease(raiz: string, dist: string, site?: string): Bloqueio[] {
 	const fonte = ["src", "public"]
 		.map((pasta) => join(raiz, pasta))
 		.filter((pasta) => existsSync(pasta))
@@ -85,6 +86,7 @@ export function verificarRelease(raiz: string, dist: string): Bloqueio[] {
 	return [
 		...bloqueiosDaFonte(fonte),
 		...bloqueiosDosDados(whatsapp),
+		...(site ? [] : [{ motivo: "endereço final do site ausente", onde: "SITE_URL" }]),
 		...bloqueiosDoHtml(paginas),
 		...bloqueiosDoTexto(textos),
 	];
@@ -92,12 +94,16 @@ export function verificarRelease(raiz: string, dist: string): Bloqueio[] {
 
 /** Integração do Astro: só age com SITE_RELEASE=1, depois do build, e faz o build falhar se houver bloqueio. */
 export function modoRelease(): AstroIntegration {
+	let site: string | undefined;
 	return {
 		name: "modo-release",
 		hooks: {
+			"astro:config:done": ({ config }) => {
+				site = config.site;
+			},
 			"astro:build:done": ({ dir, logger }) => {
 				if (process.env.SITE_RELEASE !== "1") return;
-				const bloqueios = verificarRelease(process.cwd(), fileURLToPath(dir));
+				const bloqueios = verificarRelease(process.cwd(), fileURLToPath(dir), site);
 				if (bloqueios.length === 0) {
 					logger.info("Modo release: nenhum bloqueio.");
 					return;

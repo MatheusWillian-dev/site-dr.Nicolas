@@ -1,0 +1,25 @@
+name: Vigiar
+
+# Depois da publicação, confere o site no ar a cada 6 horas. Se algo falhar, o GitHub manda e-mail ao dono.
+# Fica desligado até a variável SITE_URL existir no GitHub (docs/PUBLICACAO.md).
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vigiar:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - run: npm run test:publicacao -- "$SITE_URL"
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}

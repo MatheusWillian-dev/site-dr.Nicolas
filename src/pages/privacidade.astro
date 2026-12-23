@@ -5,9 +5,14 @@ import Cabecalho from "../components/Cabecalho.astro";
 import { privacidade } from "../content/privacidade";
 import { profissional } from "../data/profissional";
 import Base from "../layouts/Base.astro";
+import { paginas } from "../seo/paginas";
 ---
 
-<Base title={`${privacidade.titulo} | ${profissional.nome}`} description={privacidade.descricao}>
+<Base
+	title={`${privacidade.titulo} | ${profissional.nome}`}
+	description={privacidade.descricao}
+	caminho={paginas.privacidade}
+>
 	<div class="fundo-escuro bg-secundaria">
 		<Cabecalho naInicial={false} />
 	</div>

@@ -1,0 +1,12 @@
+// Publicação na Cloudflare: só os arquivos de dist/, sem código no servidor (docs/PUBLICACAO.md).
+{
+	"name": "site-dr-nicolas",
+	"compatibility_date": "2026-12-23",
+	// O domínio é ligado uma vez, no painel. Fora dele, o site não fica no ar em nenhum endereço provisório.
+	"workers_dev": false,
+	"preview_urls": false,
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	}
+}

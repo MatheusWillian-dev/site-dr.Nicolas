@@ -10,9 +10,11 @@ import Sobre from "../components/Sobre.astro";
 import Tratamentos from "../components/Tratamentos.astro";
 import { metadados } from "../content/inicio";
 import Base from "../layouts/Base.astro";
+import { dadosEstruturados } from "../seo/dados-estruturados";
+import { paginas } from "../seo/paginas";
 ---
 
-<Base title={metadados.titulo} description={metadados.descricao}>
+<Base title={metadados.titulo} description={metadados.descricao} caminho={paginas.inicio}>
 	{/* Topo e hero sobre azul-petróleo; o resto entra por cima, em marfim, com os cantos arredondados.
 	     O hero fica dentro do <main>: quem pula ao conteúdo principal no leitor de tela não perde o título. */}
 	<div class="fundo-escuro bg-secundaria">
@@ -31,4 +33,6 @@ import Base from "../layouts/Base.astro";
 		</div>
 	</main>
 	<BarraContato />
+	{/* No corpo, e não no <head>, para nenhum script vir antes da CSP (docs/ARCHITECTURE.md §5). */}
+	{Astro.site && <script is:inline type="application/ld+json" set:html={dadosEstruturados(Astro.site)} />}
 </Base>

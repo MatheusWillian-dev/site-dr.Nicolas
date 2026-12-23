@@ -4,18 +4,18 @@ Fonte única da parte técnica: stack, estrutura, orçamentos, contratos de comp
 
 ## 1. Stack
 
-| Camada            | Escolha                                                                                                                                                         | Base                                                   |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Framework         | Astro, saída estática (SSG), sem SSR                                                                                                                            | Decisão 14; saída estática: plano, "Stack recomendada" |
-| Linguagem         | TypeScript estrito                                                                                                                                              | Decisão 14                                             |
-| Estilo            | Tailwind CSS v4, pelo plugin do Vite                                                                                                                            | Decisão 14                                             |
-| Interatividade    | TypeScript simples, sem React nem outro framework                                                                                                               | Decisão 5                                              |
-| Animação          | CSS primeiro; three.js só para o efeito da decisão 5, carregado sob demanda                                                                                     | Decisões 5 e 11                                        |
-| Fontes            | Fraunces e Inter: pacotes do Fontsource, servidos pelo próprio site com o provider `npm` do Astro, sem acesso à internet (`remote: false` em `astro.config.ts`) | Decisão 3                                              |
-| Lint e formatação | Biome                                                                                                                                                           | —                                                      |
-| Testes            | Vitest; Playwright + axe; Lighthouse                                                                                                                            | —                                                      |
-| Node              | `.nvmrc` e `engines` do `package.json`                                                                                                                          | —                                                      |
-| Hospedagem        | Cloudflare (entra na fase 8)                                                                                                                                    | Decisão 18                                             |
+| Camada            | Escolha                                                                                                                                                         | Base                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Framework         | Astro, saída estática (SSG), sem SSR                                                                                                                            | Decisão 14; saída estática: plano, "Stack recomendada"                        |
+| Linguagem         | TypeScript estrito                                                                                                                                              | Decisão 14                                                                    |
+| Estilo            | Tailwind CSS v4, pelo plugin do Vite                                                                                                                            | Decisão 14                                                                    |
+| Interatividade    | TypeScript simples, sem React nem outro framework                                                                                                               | Decisão 5                                                                     |
+| Animação          | CSS primeiro; three.js só para o efeito da decisão 5, carregado sob demanda                                                                                     | Decisões 5 e 11                                                               |
+| Fontes            | Fraunces e Inter: pacotes do Fontsource, servidos pelo próprio site com o provider `npm` do Astro, sem acesso à internet (`remote: false` em `astro.config.ts`) | Decisão 3                                                                     |
+| Lint e formatação | Biome                                                                                                                                                           | —                                                                             |
+| Testes            | Vitest; Playwright + axe; Lighthouse                                                                                                                            | —                                                                             |
+| Node              | `.nvmrc` e `engines` do `package.json`                                                                                                                          | —                                                                             |
+| Hospedagem        | Cloudflare, no Workers com arquivos estáticos (`wrangler.jsonc`), sem código no servidor. Ainda não publicado                                                   | Decisão 18; o modo de publicar é **PROPOSTA** da IA (`docs/PENDENCIAS.md` §2) |
 
 As versões exatas ficam só no `package.json` e no `package-lock.json`. Instale sempre com `npm ci`. Quem aprova mudança de dependência: `AGENTS.md`, seção "Só com ordem expressa do dono".
 
@@ -25,28 +25,28 @@ Vulnerabilidades conhecidas e aceitas: ver a decisão 19.
 
 ```text
 .claude/            configuração do Claude Code e subagente de conformidade
-.github/workflows/  CI
+.github/workflows/  CI, publicação (publicar.yml, só pelo botão) e vigilância do site no ar (vigiar.yml)
 docs/               documentos do projeto (índice em docs/README.md)
-public/             robots.txt e _headers (cabeçalhos da Cloudflare)
+ferramentas/        gera a imagem da prévia do link
+public/             _headers (cabeçalhos da Cloudflare) e a imagem da prévia do link
 src/
   components/       topo com o menu, hero, seções da página inicial, rodapé, barra fixa e botão do WhatsApp
   content/          todo texto do site, em arquivos .ts tipados (um por página ou parte)
   data/             dados do profissional (nome, profissão, CRO) e do contato (WhatsApp, Instagram)
-  integracoes/      modo de publicação SITE_RELEASE=1 (release.ts)
+  integracoes/      modo de publicação SITE_RELEASE=1 (release.ts) e endereço do site SITE_URL (endereco.ts)
   layouts/          layout base (head, noindex, rodapé com a identificação)
-  pages/            página inicial, política de privacidade, 404 e o favicon gerado (favicon.svg.ts)
+  pages/            página inicial, política de privacidade e 404; gerados: favicon, robots.txt, llms.txt e mapa do site
   scripts/          o pouco TypeScript do site (menu.ts e tratamentos.ts)
+  seo/              dados estruturados, imagem da prévia do link e lista de páginas
   styles/           tokens, foco e movimento (global.css) e paleta (cores.ts)
 tests/
-  compliance/       regras CFO/CRO aplicadas ao HTML de dist/
+  compliance/       regras CFO/CRO aplicadas a dist/ e ao site como sai na publicação
   desempenho/       Lighthouse, INP e tamanhos, contra os limites da seção 4
   e2e/              Playwright + axe
+  publicacao/       verificador do site no ar
   unit/             Vitest
+wrangler.jsonc      publicação na Cloudflare
 ```
-
-Previsto para as próximas fases, só quando for preciso:
-
-- `public/`: `llms.txt` (fase 8).
 
 ## 3. Contratos de comportamento
 
@@ -106,17 +106,21 @@ As diferenças são variação de medida: fora a CSP, as páginas são as mesmas
 - Consequência da CSP: atributo `style=""`, `onclick=""` e `<style>` criado por script são barrados. Use classes e `addEventListener`.
 - Cabeçalhos em `public/_headers`, no formato da Cloudflare: HSTS de 1 ano, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Permissions-Policy` sem câmera, microfone, localização e pagamento, `Cross-Origin-Opener-Policy: same-origin` e, enquanto o site estiver fechado, `X-Robots-Tag: noindex`. Os arquivos de `/_astro/` ficam guardados no navegador por 1 ano, porque o nome muda junto com o conteúdo.
 - O HSTS sai sem subdomínios e sem pré-carregamento até o domínio estar definido e estável (fase 8).
-- O `astro preview` não lê `public/_headers`. Um teste no navegador serve o site com esses cabeçalhos e confere que nada quebra. Na fase 8, eles são conferidos na prévia da Cloudflare antes de valer.
+- O `astro preview` não lê `public/_headers`. Um teste no navegador serve o site com esses cabeçalhos e confere que nada quebra. No ar, quem confere é `npm run test:publicacao` (seção 7).
 - Links externos com `rel="noopener noreferrer"`.
-- Nenhum HTML vindo de fora com `set:html`. O JSON-LD é escapado.
-- Contas: 2FA no GitHub e na Cloudflare; domínio no nome do Dr. ou com acesso dele.
+- Nenhum HTML vindo de fora com `set:html`. O JSON-LD é escapado e fica no corpo da página, depois da CSP.
+- Contas, domínio e chaves de publicação: `docs/PUBLICACAO.md` §3 a §5. A chave da Cloudflare só existe no passo do envio, no GitHub.
 
 ## 6. SEO
 
 - O `noindex` vem de `indexavel` em `src/data/profissional.ts`. Quando pode mudar: decisão 21.
 - Enquanto o site estiver fechado, `X-Robots-Tag: noindex` e nada de `Disallow: /` no `robots.txt`: o bloqueio impediria o robô de ler o `noindex`.
 - Quando `indexavel` mudar, o `X-Robots-Tag` sai de `public/_headers`. Um teste cobra os dois juntos.
-- Na publicação (fase 8): `site` no `astro.config.ts`, sitemap, JSON-LD `Dentist` com horários, `og:image`, `llms.txt`. Todos seguem as regras de `docs/COMPLIANCE.md`.
+- O endereço final vem da variável `SITE_URL`: só `https` e o domínio. Outro formato derruba o build. Sem ela (`npm run dev`, `npm run verify` e o CI), nada do site cita um endereço.
+- Com ela, cada página, menos a 404, diz o próprio endereço (`canonical`) e tem a prévia do link (`og:*`). A inicial ganha os dados estruturados (JSON-LD `WebSite` e `Person`). O `sitemap.xml` e o `llms.txt` só saem com o site aberto: os dois chamam robôs para ler.
+- Os dados estruturados dizem quem é o Dr., sem telefone, e-mail, Instagram, preço, endereço nem horário (`src/seo/dados-estruturados.ts`). O tipo `Dentist` do schema.org é um estabelecimento, e o Google só monta o quadro de empresa local com endereço: os três entram juntos, se o Dr. disser onde atende e autorizar.
+- O `llms.txt` traz os textos do site em Markdown, com a indicação e os riscos de cada tratamento. Ele, a prévia e os dados estruturados saem de `src/content/` e `src/data/`: não existe texto escrito duas vezes.
+- A imagem da prévia (`public/imagem-do-link.png`) sai de `npm run imagem-do-link`, com as cores, as fontes e o monograma do site. Gere de novo se o nome, a profissão, o CRO ou a paleta mudar.
 
 ## 7. Testes
 
@@ -136,20 +140,24 @@ O motor do Safari (WebKit), com o perfil de um iPhone, roda só no CI. No Window
 
 `npm run test:desempenho` fica fora do `verify`, porque outros testes ao lado mudariam os tempos. Rode com o computador livre.
 
+O site como sai na publicação é montado com um endereço de exemplo, fechado e aberto aos buscadores, e passa pelas mesmas regras de conformidade (`tests/compliance/publicacao.test.ts`).
+
+Com o site no ar, `npm run test:publicacao -- https://endereço` confere páginas, cabeçalhos, cookies, scripts, prévia do link, `robots.txt`, mapa e desvios. `npm run test:desempenho -- https://endereço` mede o desempenho de lá.
+
 Modo de publicação (regra em `docs/COMPLIANCE.md` §6): o build falha enquanto houver pendência. Ele não entra no `verify`, porque falha de propósito até o Dr. validar tudo.
 
 ```bash
-SITE_RELEASE=1 npm run build          # Git Bash, Linux, macOS
+SITE_RELEASE=1 SITE_URL=https://exemplo.com.br npm run build                # Git Bash, Linux, macOS
 ```
 
 ```powershell
-$env:SITE_RELEASE=1; npm run build    # PowerShell
+$env:SITE_RELEASE=1; $env:SITE_URL="https://exemplo.com.br"; npm run build  # PowerShell
 ```
 
 ## 8. Git, CI e publicação
 
 - O CI (`.github/workflows/ci.yml`) roda dois trabalhos em todo push e pull request (decisão 10): `verify`, com o WebKit, e `desempenho`, com os limites da seção 4. O merge espera os dois.
-- O deploy sai só da `main`, depois do CI verde (decisão 10), e só com ordem expressa do dono (`AGENTS.md`). O deploy é configurado na fase 8.
+- O deploy sai só da `main`, depois do CI verde (decisão 10), por um botão do GitHub que só aparece para quem escreve no repositório: hoje, só o dono. Passo a passo: `docs/PUBLICACAO.md`.
 - Finais de linha LF em todos os sistemas (`.gitattributes`), porque o Biome exige LF.
 
 ## 9. Evolução prevista, ainda não aprovada

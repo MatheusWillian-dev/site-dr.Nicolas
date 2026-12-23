@@ -1,15 +1,17 @@
 name: CI
 
-# Decisão 10 do plano: CI em todo push. O deploy (só da main, depois do CI verde) entra na fase 8.
+# Decisão 10 do plano: CI em todo push. A publicação (publicar.yml) chama estes mesmos trabalhos antes de enviar.
 on:
   push:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
+# Chamado pela publicação, `github.workflow` é o nome dela: um push não cancela o CI de uma publicação, nem o contrário.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
