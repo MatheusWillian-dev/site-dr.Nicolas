@@ -23,5 +23,21 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run verify
+
+  # Pisos do Lighthouse (decisão 8) e tetos de docs/ARCHITECTURE.md §4. Fica fora do `verify` porque mede tempo: outros
+  # testes ao lado mudariam os números.
+  desempenho:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:desempenho

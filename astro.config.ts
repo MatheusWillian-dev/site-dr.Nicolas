@@ -11,6 +11,14 @@ const fontsource = fontProviders.npm({ remote: false });
 export default defineConfig({
 	output: "static",
 	integrations: [modoRelease()],
+	// O site não tem bloco de código. Ligado, o realce do Astro avisa em todo build que não combina com a CSP.
+	markdown: { syntaxHighlight: false },
+	// Vai num <meta> em cada página, com o hash de todo script e estilo embutido (docs/ARCHITECTURE.md §5).
+	security: {
+		csp: {
+			directives: ["default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'none'"],
+		},
+	},
 	fonts: [
 		{
 			provider: fontsource,

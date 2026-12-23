@@ -12,6 +12,7 @@ O site está em construção e sai com `noindex` (decisão 21 de `docs/DECISOES.
 | `npx playwright install chromium` | Instala o navegador dos testes, uma vez por máquina, antes do primeiro `npm run verify` |
 | `npm run dev`                     | Abre o site em modo de desenvolvimento                                                  |
 | `npm run verify`                  | Todas as verificações, na ordem de `docs/ARCHITECTURE.md` §7                            |
+| `npm run test:desempenho`         | Mede desempenho contra os limites de `docs/ARCHITECTURE.md` §4. Rode depois do build    |
 | `npm run format`                  | Formata o código com o Biome                                                            |
 
 ## Documentos

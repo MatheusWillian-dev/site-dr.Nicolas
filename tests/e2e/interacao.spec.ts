@@ -176,6 +176,8 @@ test.describe("abertura do hero", () => {
 		await page.goto("/");
 		const botao = page.locator("#topo").getByRole("link", { name: hero.botaoPrincipal });
 		await expect(botao).toHaveAttribute("href", linkWhatsApp());
+		// Numa tela baixa, como a do iPhone com as barras do Safari, o botão começa em parte fora dela.
+		await botao.evaluate((elemento) => elemento.scrollIntoView({ block: "center", behavior: "instant" }));
 		// Congela todas as animações no instante zero, quando o bloco ainda está transparente e 24 px abaixo.
 		await page.evaluate(() => {
 			// Só as animações de tempo: a da barra fixa segue a rolagem e não tem instante zero.

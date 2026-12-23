@@ -1,12 +1,13 @@
 // Seções e conteúdo (fase 5): ordem do design, carrossel de tratamentos, cartões que abrem no lugar,
 // dúvidas em acordeão e contato só pelo WhatsApp.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type TestInfo, test } from "@playwright/test";
 import { consulta, contato, duvidas } from "../../src/content/inicio";
 import { tratamentos } from "../../src/content/tratamentos";
 import { instagram, linkWhatsApp } from "../../src/data/contato";
 
-const CELULAR = "celular-360";
+/** Os projetos de celular: Chromium a 360 px e, no CI, o iPhone com WebKit. */
+const ehCelular = (testInfo: TestInfo) => testInfo.project.name.startsWith("celular");
 
 test.describe("seções da página inicial", () => {
 	test("seguem a ordem do design, cada uma com título, e sem aviso de conteúdo em preparação", async ({
@@ -30,13 +31,18 @@ test.describe("seções da página inicial", () => {
 	});
 
 	test("nem a 320 px com o texto espaçado (WCAG 1.4.10 e 1.4.12)", async ({ page }, testInfo) => {
-		test.skip(testInfo.project.name !== CELULAR, "o teste define a própria largura: basta rodar uma vez");
+		test.skip(!ehCelular(testInfo), "o teste define a própria largura: basta rodar uma vez");
 		await page.setViewportSize({ width: 320, height: 700 });
 		await page.goto("/");
-		await page.addStyleTag({
-			content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
-				p { margin-bottom: 2em !important; }`,
+		// A CSP barra um <style> novo. Uma folha criada pelo navegador, como a de quem ajusta o texto, ela aceita.
+		await page.evaluate(() => {
+			const folha = new CSSStyleSheet();
+			folha.replaceSync(`
+				* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+				p { margin-bottom: 2em !important; }`);
+			document.adoptedStyleSheets.push(folha);
 		});
+		await expect(page.locator("main p").first()).toHaveCSS("letter-spacing", /^[1-9]/);
 		const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 		expect(sobra).toBeLessThanOrEqual(0);
 	});
@@ -72,7 +78,7 @@ test.describe("tratamentos", () => {
 		}));
 		const { cartoes } = await medirCartoes(page);
 		const naPrimeiraLinha = cartoes.filter((cartao) => cartao.topo === cartoes[0]?.topo).length;
-		if (testInfo.project.name === CELULAR) {
+		if (ehCelular(testInfo)) {
 			expect(rola).toBe(true);
 			expect(encaixe).toContain("x");
 			expect(naPrimeiraLinha).toBe(tratamentos.cartoes.length);
@@ -93,7 +99,7 @@ test.describe("tratamentos", () => {
 			const aberto = cartoes[indice];
 			if (!aberto) throw new Error("cartão não encontrado");
 			expect(aberto.direita - aberto.esquerda).toBeCloseTo(largura, 0);
-			if (testInfo.project.name === CELULAR) return;
+			if (ehCelular(testInfo)) return;
 
 			// Cada linha vai de uma ponta à outra da lista, e a ordem na tela é a ordem de leitura.
 			for (const topo of new Set(cartoes.map((item) => item.topo))) {
@@ -119,7 +125,8 @@ test.describe("tratamentos", () => {
 			const antes = await topo();
 			for (const _acao of ["abrir", "fechar"]) {
 				await botao.evaluate((elemento: HTMLElement) => elemento.click());
-				await expect.poll(topo).toBeCloseTo(antes, 0);
+				// Em tela densa, a rolagem arredonda para o ponto físico mais próximo: até 1 px não se nota.
+				await expect.poll(async () => Math.abs((await topo()) - antes)).toBeLessThanOrEqual(1);
 			}
 		}
 	});
@@ -144,7 +151,7 @@ test.describe("tratamentos", () => {
 	test("no carrossel, o cartão que recebe o foco pelo teclado aparece inteiro (WCAG 2.4.7)", async ({
 		page,
 	}, testInfo) => {
-		test.skip(testInfo.project.name !== CELULAR, "só o celular tem carrossel");
+		test.skip(!ehCelular(testInfo), "só o celular tem carrossel");
 		// Sem a rolagem suave, cada tecla já encontra o carrossel parado.
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/");
@@ -162,8 +169,9 @@ test.describe("tratamentos", () => {
 	test("no carrossel, abrir um cartão que aparece só em parte o traz inteiro para a tela", async ({
 		page,
 	}, testInfo) => {
-		test.skip(testInfo.project.name !== CELULAR, "só o celular tem carrossel");
+		test.skip(!ehCelular(testInfo), "só o celular tem carrossel");
 		await page.goto("/");
+		const larguraDaTela = await page.evaluate(() => window.innerWidth);
 		const cartao = page.locator("#tratamentos article").nth(1);
 		const resumo = cartao.locator("summary");
 		await page.locator("#tratamentos article").first().scrollIntoViewIfNeeded();
@@ -175,7 +183,7 @@ test.describe("tratamentos", () => {
 		await expect
 			.poll(async () => {
 				const depois = await cartao.boundingBox();
-				return depois !== null && depois.x >= 0 && depois.x + depois.width <= 360;
+				return depois !== null && depois.x >= 0 && depois.x + depois.width <= larguraDaTela;
 			})
 			.toBe(true);
 	});

@@ -1,0 +1,16 @@
+# Cabeçalhos que a Cloudflare manda com cada resposta (docs/ARCHITECTURE.md §5).
+# O resto da CSP vai no <meta> de cada página, que o Astro gera com os hashes. `frame-ancestors` não vale em <meta>.
+# X-Robots-Tag sai daqui quando `indexavel` mudar em src/data/profissional.ts (decisão 21). Um teste cobra os dois juntos.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Robots-Tag: noindex, nofollow
+
+# O nome destes arquivos muda quando o conteúdo muda.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

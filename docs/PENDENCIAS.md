@@ -6,23 +6,24 @@ Situação em 22/12/2026. O que falta para terminar e publicar o site. Quando um
 
 Toda fase só começa por ordem expressa do dono (`AGENTS.md`). Ela termina quando cumpre o critério de aceite do plano, com `npm run verify` verde.
 
-| Fase                 | Objetivo                                                                       | Situação                                                                     | Depende de                                                                                                                  |
-| -------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 0. Planejamento      | Plano, auditoria e decisões                                                    | Feita                                                                        | —                                                                                                                           |
-| 1. Repositório novo  | Base do zero: Astro, TypeScript, Tailwind, testes, CI                          | Feita (`main`), CI verde                                                     | —                                                                                                                           |
-| 2. Regras para IA    | `AGENTS.md`, `CLAUDE.md`, documentos de `docs/`, `.claude/`                    | Feita (`main`), CI verde                                                     | —                                                                                                                           |
-| 3. Fundação visual   | Tokens, fontes, favicon, teste dos pares de cor proibidos                      | Feita (`main`), CI verde                                                     | Fase 2                                                                                                                      |
-| 4. Interatividade    | Menu, barra fixa, abertura do hero, efeito 3D (three.js ou CSS)                | Feita (`main`), CI verde, sem o efeito 3D                                    | Fase 3; efeito 3D (seção 2)                                                                                                 |
-| 5. Seções e conteúdo | Todas as seções do design, modo de publicação `SITE_RELEASE=1`                 | Feita na branch `feat/fase-5-secoes-conteudo`, à espera da aprovação do dono | Fase 4. Os textos que o Dr. não validou estão com `PENDENTE`; o `SITE_RELEASE=1` barra a publicação enquanto eles existirem |
-| 6. Otimização        | Lighthouse no CI, CSP, cabeçalhos, `robots.txt`, WebKit                        | Não começou                                                                  | Fase 5                                                                                                                      |
-| 7. Revisão final     | Aval do Dr., do CRO-SP e do advogado; teste em celular real                    | Não começou                                                                  | Fase 6; seções 3 e 4                                                                                                        |
-| 8. Publicação        | Domínio, deploy na Cloudflare, sitemap, JSON-LD, `llms.txt`, tirar o `noindex` | Não começou                                                                  | Fase 7; domínio (seção 2)                                                                                                   |
+| Fase                 | Objetivo                                                                       | Situação                                                                | Depende de                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 0. Planejamento      | Plano, auditoria e decisões                                                    | Feita                                                                   | —                                                                                                                           |
+| 1. Repositório novo  | Base do zero: Astro, TypeScript, Tailwind, testes, CI                          | Feita (`main`), CI verde                                                | —                                                                                                                           |
+| 2. Regras para IA    | `AGENTS.md`, `CLAUDE.md`, documentos de `docs/`, `.claude/`                    | Feita (`main`), CI verde                                                | —                                                                                                                           |
+| 3. Fundação visual   | Tokens, fontes, favicon, teste dos pares de cor proibidos                      | Feita (`main`), CI verde                                                | Fase 2                                                                                                                      |
+| 4. Interatividade    | Menu, barra fixa, abertura do hero, efeito 3D (three.js ou CSS)                | Feita (`main`), CI verde, sem o efeito 3D                               | Fase 3; efeito 3D (seção 2)                                                                                                 |
+| 5. Seções e conteúdo | Todas as seções do design, modo de publicação `SITE_RELEASE=1`                 | Feita (`main`), CI verde                                                | Fase 4. Os textos que o Dr. não validou estão com `PENDENTE`; o `SITE_RELEASE=1` barra a publicação enquanto eles existirem |
+| 6. Otimização        | Lighthouse no CI, CSP, cabeçalhos, `robots.txt`, WebKit                        | Feita na branch `feat/fase-6-otimizacao`, à espera da aprovação do dono | Fase 5                                                                                                                      |
+| 7. Revisão final     | Aval do Dr., do CRO-SP e do advogado; teste em celular real                    | Não começou                                                             | Fase 6; seções 3 e 4                                                                                                        |
+| 8. Publicação        | Domínio, deploy na Cloudflare, sitemap, JSON-LD, `llms.txt`, tirar o `noindex` | Não começou                                                             | Fase 7; domínio (seção 2)                                                                                                   |
 
 ## 2. Decisões do dono em aberto
 
 - [ ] **Efeito 3D (fase 4):** qual efeito, em que seção e se usa three.js ou CSS 3D. Também pode sair do projeto.
-- [ ] **Instagram (fase 5):** o link para @gonfiantinick vem do design, mas a decisão 20 diz que o único contato do site é o WhatsApp. O link fica, como exceção registrada, ou sai. Hoje ele está no site, com `PENDENTE`.
 - [ ] **Domínio (fase 8):** qual nome, e se fica no nome do Dr. ou com acesso dele.
+- [ ] **Botão do WhatsApp na primeira tela (PROPOSTA da IA):** o design foi aprovado em 360 × 800 px, onde o botão aparece inteiro. Com as barras do navegador, a tela é mais baixa e corta o botão: no iPhone 15 aparecem 30 dos 56 px dele. A proposta é diminuir o selo do hero só em telas baixas.
+- [ ] **Vigilância do repositório (PROPOSTA da IA):** o plano pede Dependabot, gitleaks e `npm audit` no CI. A proposta é ligar o Dependabot, que avisa quando surge falha numa dependência, e pôr o gitleaks no CI, que procura segredo em cada envio. O `npm audit` ficaria fora, porque falharia sempre, pelas falhas aceitas na decisão 19.
 
 ## 3. Perguntas para o Dr. Nicolas
 
@@ -47,7 +48,7 @@ Enviadas no PDF de 14/12/2026. Nenhuma resposta registrada até agora.
 - [ ] Quem responde o WhatsApp: ele mesmo ou outra pessoa. Até ele dizer, o site não promete que a resposta é dele. Se for outra pessoa, a política precisa dizer que ela lê as mensagens, e "Fale com o Dr. Nicolas" é revisto. Não está no PDF
 - [ ] Dados ou fotos de pacientes que vão para fora: laboratório de prótese, clínica de radiologia, Instagram. A política de privacidade precisa citar. Não está no PDF
 - [ ] Horários de atendimento. O site mostra os do design (segunda a sexta, 8h às 17h; sábado, 8h às 12h; domingo, com hora marcada), com `PENDENTE`. Falta dizer se são de atendimento ou de resposta no WhatsApp, e se nos outros dias também precisa marcar hora: "com hora marcada" só no domingo sugere que não. Conforme a resposta, o título "Horários de atendimento", hoje só para leitor de tela, passa a aparecer. Não está no PDF
-- [ ] Autorizar o link para o Instagram @gonfiantinick no site. Vem do design; não está no PDF
+- [ ] Autorizar o link para o Instagram @gonfiantinick no site. O dono decidiu manter (decisão 20). Não está no PDF
 - [ ] Foto profissional para o site
 - [ ] Autorizações escritas: nome, foto e CRO no site; conteúdo; domínio no nome dele ou com acesso dele
 - [ ] Fotos de casos e depoimentos: se quer usar (exige TCLE e consulta ao CRO-SP)
@@ -69,7 +70,7 @@ Detalhes em `docs/COMPLIANCE.md` §8.
 ## 5. Itens técnicos para acompanhar
 
 - [ ] Confirmar 2FA no GitHub e na Cloudflare
-- [ ] Fase 8, na Cloudflare: conferir por quanto tempo ela guarda os registros de acesso (campo `[PRAZO DOS REGISTROS DE ACESSO]` da política) e se grava algum cookie de segurança
+- [ ] Fase 8, na Cloudflare: conferir por quanto tempo ela guarda os registros de acesso (campo `[PRAZO DOS REGISTROS DE ACESSO]` da política) e se ela põe cookie ou script nas páginas (Web Analytics automático, Rocket Loader, Bot Fight Mode)
 - [ ] `npm audit`: revisar a decisão 19 a cada atualização do Astro
 - [ ] Acompanhar o novo Código de Ética (Decisão CFO-SEC-13/2026) e revisar `docs/COMPLIANCE.md` quando ele sair
 - [ ] Conferir se o Claude Code aplica as regras `PowerShell(...)` de `.claude/settings.json`. As regras `Bash(...)` seguem a sintaxe documentada; as de PowerShell seguem o mesmo padrão, sem confirmação

@@ -17,6 +17,7 @@
 		"test": "vitest run tests/unit",
 		"test:compliance": "vitest run tests/compliance",
 		"test:e2e": "playwright test",
+		"test:desempenho": "node tests/desempenho/medir.ts",
 		"verify": "npm run lint && npm run check && npm run test && npm run build && npm run test:compliance && npm run test:e2e"
 	},
 	"dependencies": {
@@ -31,6 +32,7 @@
 		"@playwright/test": "1.66.0",
 		"@tailwindcss/vite": "4.3.5",
 		"@types/node": "26.6.12",
+		"lighthouse": "13.9.0",
 		"tailwindcss": "4.3.5",
 		"typescript": "6.0.3",
 		"vitest": "5.1.2"
