@@ -12,6 +12,9 @@
 import { tratamentos } from "../content/tratamentos";
 import Seta from "./Seta.astro";
 
+/** O último cartão fica sozinho na linha, nas duas grades: fechado, põe o título ao lado do texto. */
+const ultimo = tratamentos.cartoes.length - 1;
+
 /** Bloco do cartão aberto: não se parte entre duas colunas. */
 const bloco = "mb-5 flex break-inside-avoid flex-col gap-2";
 ---
@@ -34,99 +37,97 @@ const bloco = "mb-5 flex break-inside-avoid flex-col gap-2";
 		class="carrossel group/lista flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 md:flex-wrap md:gap-4 md:overflow-visible md:px-0 md:pb-0"
 	>
 		{
-			tratamentos.cartoes.map((cartao) => (
+			tratamentos.cartoes.map((cartao, indice) => (
 				<li
 					class:list={[
 						"shrink-0 basis-68 snap-start has-[details[open]]:basis-full md:grow",
-						cartao.detalhe ? "md:basis-[calc(50%-1rem)] xl:basis-[calc(25%-1rem)]" : "md:basis-full",
+						indice === ultimo ? "md:basis-full" : "md:basis-[calc(50%-1rem)] xl:basis-[calc(25%-1rem)]",
 					]}
 				>
 					<article
 						class:list={[
 							"cartao relative flex h-full min-h-[250px] flex-col gap-3 rounded-[22px] border border-borda bg-base p-5.5 lg:rounded-3xl lg:p-6.5",
-							cartao.detalhe
-								? "md:min-h-[260px] md:group-has-[details[open]]/lista:min-h-0"
-								: "md:grid md:min-h-0 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:items-center md:gap-x-8 lg:py-5.5",
+							indice === ultimo
+								? "md:grid md:min-h-0 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:items-center md:gap-x-8 lg:py-5.5"
+								: "md:min-h-[260px] md:group-has-[details[open]]/lista:min-h-0",
 						]}
 					>
 						<h3 class="leading-[1.3] text-secundaria">{cartao.titulo}</h3>
 						<p class="max-w-[40em] grow">{cartao.resumo}</p>
-						{cartao.detalhe && (
-							<details class="acordeao">
-								<summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[0.9375rem] font-medium text-secundaria">
-									<span>
-										{tratamentos.abrir}
-										<span class="sr-only">: {cartao.titulo}</span>
-									</span>
-									<Seta />
-								</summary>
-								<div class="acordeao-conteudo columns-xs gap-x-10 pt-2">
-									<p class="mb-5 max-w-[40em] [column-span:all]">{cartao.detalhe.introducao}</p>
+						<details class="acordeao md:col-span-2">
+							<summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[0.9375rem] font-medium text-secundaria">
+								<span>
+									{tratamentos.abrir}
+									<span class="sr-only">: {cartao.titulo}</span>
+								</span>
+								<Seta />
+							</summary>
+							<div class="acordeao-conteudo columns-xs gap-x-10 pt-2">
+								<p class="mb-5 max-w-[40em] [column-span:all]">{cartao.detalhe.introducao}</p>
 
-									<div class={bloco}>
-										<h4 class="font-medium text-secundaria">{tratamentos.rotulos.indicacao}</h4>
-										{cartao.detalhe.indicacao.texto && <p>{cartao.detalhe.indicacao.texto}</p>}
-										<ul role="list" class="flex flex-col gap-2">
-											{cartao.detalhe.indicacao.itens.map((item) => (
-												<li class="grid grid-cols-[20px_minmax(0,1fr)] gap-2.5">
-													<svg
-														class="mt-0.5 text-secundaria"
-														width="20"
-														height="20"
-														viewBox="0 0 24 24"
-														fill="none"
-														stroke="currentColor"
-														stroke-width="2.2"
-														stroke-linecap="round"
-														stroke-linejoin="round"
-														aria-hidden="true"
-														focusable="false"
-													>
-														<path d="M5 12.5l4.5 4.5L19 7.5" />
-													</svg>
-													<span>{item}</span>
-												</li>
-											))}
-										</ul>
-									</div>
-
-									{cartao.detalhe.extra && (
-										<div class={bloco}>
-											<h4 class="font-medium text-secundaria">{cartao.detalhe.extra.titulo}</h4>
-											{cartao.detalhe.extra.texto && <p>{cartao.detalhe.extra.texto}</p>}
-											{cartao.detalhe.extra.termos && (
-												<dl class="flex flex-col gap-2.5">
-													{cartao.detalhe.extra.termos.map((termo) => (
-														<div>
-															<dt class="font-medium">{termo.termo}</dt>
-															<dd>{termo.descricao}</dd>
-														</div>
-													))}
-												</dl>
-											)}
-										</div>
-									)}
-
-									<div class={bloco}>
-										<h4 class="font-medium text-secundaria">{tratamentos.rotulos.etapas}</h4>
-										<ol class="flex list-decimal flex-col gap-2 pl-5 marker:font-medium marker:text-secundaria">
-											{cartao.detalhe.etapas.map((etapa) => (
-												<li>
-													<span class="font-medium">{etapa.titulo}.</span> {etapa.texto}
-												</li>
-											))}
-										</ol>
-									</div>
-
-									<div class={bloco}>
-										<h4 class="font-medium text-secundaria">{tratamentos.rotulos.cuidados}</h4>
-										{cartao.detalhe.cuidados.map((paragrafo) => (
-											<p>{paragrafo}</p>
+								<div class={bloco}>
+									<h4 class="font-medium text-secundaria">{tratamentos.rotulos.indicacao}</h4>
+									{cartao.detalhe.indicacao.texto && <p>{cartao.detalhe.indicacao.texto}</p>}
+									<ul role="list" class="flex flex-col gap-2">
+										{cartao.detalhe.indicacao.itens.map((item) => (
+											<li class="grid grid-cols-[20px_minmax(0,1fr)] gap-2.5">
+												<svg
+													class="mt-0.5 text-secundaria"
+													width="20"
+													height="20"
+													viewBox="0 0 24 24"
+													fill="none"
+													stroke="currentColor"
+													stroke-width="2.2"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													aria-hidden="true"
+													focusable="false"
+												>
+													<path d="M5 12.5l4.5 4.5L19 7.5" />
+												</svg>
+												<span>{item}</span>
+											</li>
 										))}
-									</div>
+									</ul>
 								</div>
-							</details>
-						)}
+
+								{cartao.detalhe.extra && (
+									<div class={bloco}>
+										<h4 class="font-medium text-secundaria">{cartao.detalhe.extra.titulo}</h4>
+										{cartao.detalhe.extra.texto && <p>{cartao.detalhe.extra.texto}</p>}
+										{cartao.detalhe.extra.termos && (
+											<dl class="flex flex-col gap-2.5">
+												{cartao.detalhe.extra.termos.map((termo) => (
+													<div>
+														<dt class="font-medium">{termo.termo}</dt>
+														<dd>{termo.descricao}</dd>
+													</div>
+												))}
+											</dl>
+										)}
+									</div>
+								)}
+
+								<div class={bloco}>
+									<h4 class="font-medium text-secundaria">{tratamentos.rotulos.etapas}</h4>
+									<ol class="flex list-decimal flex-col gap-2 pl-5 marker:font-medium marker:text-secundaria">
+										{cartao.detalhe.etapas.map((etapa) => (
+											<li>
+												<span class="font-medium">{etapa.titulo}.</span> {etapa.texto}
+											</li>
+										))}
+									</ol>
+								</div>
+
+								<div class={bloco}>
+									<h4 class="font-medium text-secundaria">{tratamentos.rotulos.cuidados}</h4>
+									{cartao.detalhe.cuidados.map((paragrafo) => (
+										<p>{paragrafo}</p>
+									))}
+								</div>
+							</div>
+						</details>
 					</article>
 				</li>
 			))

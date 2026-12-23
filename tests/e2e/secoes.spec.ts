@@ -89,7 +89,6 @@ test.describe("tratamentos", () => {
 	});
 
 	for (const [indice, cartao] of tratamentos.cartoes.entries()) {
-		if (!cartao.detalhe) continue;
 		test(`aberto, o cartão "${cartao.titulo}" ocupa a linha inteira, sem buraco nas outras`, async ({
 			page,
 		}, testInfo) => {
@@ -156,14 +155,11 @@ test.describe("tratamentos", () => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/");
 		await page.locator('[data-botoes-hero] a[href="#tratamentos"]').focus();
-		for (const cartao of await page.locator("#tratamentos article:has(summary)").all()) {
+		for (const cartao of await page.locator("#tratamentos article").all()) {
 			await page.keyboard.press("Tab");
 			await expect(cartao.locator("summary")).toBeFocused();
 			await expect(cartao).toBeInViewport({ ratio: 1 });
 		}
-		// O último cartão não tem o que focar: as setas do teclado rolam o carrossel até ele.
-		await page.keyboard.press("ArrowRight");
-		await expect(page.locator("#tratamentos article").last()).toBeInViewport({ ratio: 1 });
 	});
 
 	test("no carrossel, abrir um cartão que aparece só em parte o traz inteiro para a tela", async ({
@@ -188,11 +184,16 @@ test.describe("tratamentos", () => {
 			.toBe(true);
 	});
 
-	test("o cartão de clínica geral não abre", async ({ page }) => {
+	test("todo cartão abre e mostra os riscos (decisão 24; docs/COMPLIANCE.md §2)", async ({ page }) => {
 		await page.goto("/");
-		const ultimo = page.locator("#tratamentos article").last();
-		await expect(ultimo).toContainText("Clínica geral");
-		await expect(ultimo.locator("details")).toHaveCount(0);
+		const cartoes = page.locator("#tratamentos article");
+		await expect(cartoes).toHaveCount(tratamentos.cartoes.length);
+		for (const [indice, { detalhe }] of tratamentos.cartoes.entries()) {
+			const cartao = cartoes.nth(indice);
+			await cartao.locator("summary").click({ timeout: 2000 });
+			await expect(cartao.getByRole("heading", { name: tratamentos.rotulos.cuidados })).toBeVisible();
+			for (const cuidado of detalhe.cuidados) await expect(cartao.getByText(cuidado)).toBeVisible();
+		}
 	});
 
 	test("com um cartão aberto, não há erro de acessibilidade", async ({ page }) => {

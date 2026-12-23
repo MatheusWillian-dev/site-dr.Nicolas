@@ -3,8 +3,9 @@
 // Ficam de fora do design: "Casos tratados" (docs/COMPLIANCE.md §4), os campos sem dado (sessões, prazos, data
 // da revisão) e os atenuantes "pouco ou nenhum desgaste" e "pequena cirurgia" (docs/COMPLIANCE.md §5).
 // "No consultório" virou "aplicado pelo dentista": o Dr. ainda não tem consultório (docs/COMPLIANCE.md §1).
-// Os riscos foram completados na revisão de conformidade de 22/12/2026: omitir risco pode ser publicidade enganosa
-// (art. 44, I). O termo de consentimento vem sempre antes de qualquer desgaste ou cirurgia.
+// Os riscos foram completados pela IA nas revisões de conformidade de 22 e 23/12/2026: omitir risco pode ser
+// publicidade enganosa (art. 44, I). O cartão "Clínica geral" não abria no design e foi escrito inteiro pela IA na
+// segunda. O termo de consentimento vem sempre antes de qualquer desgaste ou cirurgia.
 // PENDENTE — validação Dr. Nicolas: todos os textos de tratamento (#26), inclusive os riscos. Pedem também a revisão
 // do CRO-SP.
 
@@ -17,15 +18,16 @@ export type DetalheTratamento = {
 	/** Bloco a mais, entre a indicação e as etapas: tipos de prótese, métodos de clareamento. */
 	extra?: { titulo: string; texto?: string; termos?: Termo[] };
 	etapas: Etapa[];
-	cuidados: string[];
+	/** Cuidados e riscos. Nunca vazio (docs/COMPLIANCE.md §2). */
+	cuidados: [string, ...string[]];
 };
 
 export type Tratamento = {
 	id: string;
 	titulo: string;
 	resumo: string;
-	/** Sem detalhe, o cartão não abre (clínica geral). */
-	detalhe?: DetalheTratamento;
+	/** Obrigatório: todo cartão abre (decisão 24) e traz os riscos (docs/COMPLIANCE.md §2). */
+	detalhe: DetalheTratamento;
 };
 
 export const tratamentos = {
@@ -129,7 +131,7 @@ export const tratamentos = {
 				],
 				cuidados: [
 					"Como em toda cirurgia, pode haver inchaço, dor e sangramento nos primeiros dias. Também há risco de infecção e de dormência no lábio ou no queixo, que pode ser passageira ou permanente.",
-					"O implante pode não se unir ao osso e precisar ser retirado. Fumo, diabetes descontrolado e falta de higiene aumentam esse risco. Com o tempo, a gengiva em volta dele pode inflamar e o osso pode diminuir, o que também pode levar à perda do implante. A coroa e o parafuso podem soltar ou quebrar.",
+					"O implante pode não se unir ao osso e precisar ser retirado. Fumo, diabetes descontrolado e falta de higiene aumentam esse risco. Com o tempo, a gengiva em volta dele pode inflamar e o osso pode diminuir, o que também pode levar à perda do implante. A coroa e o parafuso podem soltar ou quebrar. O enxerto de osso, quando é preciso, também pode infeccionar ou se perder.",
 					"Na avaliação, conte todos os remédios que você usa, porque alguns mudam o risco da cirurgia. Os riscos do seu caso são explicados ali e no termo de consentimento.",
 				],
 			},
@@ -185,7 +187,7 @@ export const tratamentos = {
 					{
 						titulo: "Preparo e moldagem",
 						texto:
-							"Quando necessário, os dentes de apoio são desgastados. Depois vem a moldagem ou o escaneamento da boca.",
+							"Nas coroas e próteses fixas sobre dentes, os dentes de apoio são desgastados. Na removível com grampos, às vezes também. Depois vem a moldagem ou o escaneamento da boca.",
 					},
 					{
 						titulo: "Provisória e provas",
@@ -202,7 +204,7 @@ export const tratamentos = {
 					},
 				],
 				cuidados: [
-					"Coroas e próteses fixas exigem desgaste dos dentes de apoio, e isso não tem volta. O dente desgastado pode ficar sensível e, às vezes, precisar de tratamento de canal. A prótese pode soltar ou quebrar, e um problema no dente de apoio pode obrigar a refazê-la.",
+					"Coroas e próteses fixas sobre dentes exigem desgaste dos dentes de apoio, e a removível com grampos também pode exigir. Esse desgaste não tem volta. O dente desgastado pode ficar sensível e, às vezes, precisar de tratamento de canal. A prótese pode soltar ou quebrar, e um problema no dente de apoio pode obrigar a refazê-la.",
 					"A fala e a mastigação levam um tempo para se acostumar, principalmente com a removível, que também pode machucar a gengiva. Com o tempo, o osso e a gengiva mudam, e a removível pode afrouxar e precisar de ajuste ou troca.",
 					"Sem limpeza diária, com fio dental e escova adequada, a gengiva inflama e pode surgir cárie na borda da prótese. A durabilidade varia de pessoa para pessoa e é explicada na avaliação e no termo de consentimento.",
 				],
@@ -258,7 +260,7 @@ export const tratamentos = {
 					{
 						titulo: "Acompanhamento",
 						texto:
-							"Retornos para ver a sensibilidade e a evolução da cor, e orientação para manter o resultado.",
+							"Retornos para ver a sensibilidade e a evolução da cor, e orientação de cuidados depois do clareamento.",
 					},
 				],
 				cuidados: [
@@ -271,7 +273,53 @@ export const tratamentos = {
 			id: "clinica-geral",
 			titulo: "Clínica geral",
 			resumo:
-				"Restaurações, limpeza, tratamento de canal e extração de siso e de outros dentes. Os riscos de cada procedimento são explicados na avaliação.",
+				"Restaurações, limpeza, tratamento de canal e extração de siso e de outros dentes. Começa com o exame clínico e, se for preciso, radiografias.",
+			detalhe: {
+				introducao:
+					"São os tratamentos mais comuns para cuidar dos dentes e da gengiva. O que é indicado para você depende do exame clínico.",
+				indicacao: {
+					itens: [
+						"Tártaro ou gengiva que sangra",
+						"Cárie, dente quebrado ou restauração com defeito",
+						"Dor ou infecção dentro do dente",
+						"Siso que causa problema ou dente que não pode ser mantido",
+					],
+				},
+				extra: {
+					titulo: "Procedimentos",
+					termos: [
+						{ termo: "Limpeza", descricao: "Remove a placa e o tártaro dos dentes." },
+						{
+							termo: "Restauração",
+							descricao: "Reconstrói com resina a parte do dente perdida por cárie ou fratura.",
+						},
+						{
+							termo: "Tratamento de canal",
+							descricao: "Retira o tecido inflamado ou infectado de dentro do dente, limpa e fecha o canal.",
+						},
+						{ termo: "Extração", descricao: "Retira o dente, com anestesia local." },
+					],
+				},
+				etapas: [
+					{
+						titulo: "Avaliação",
+						texto: "Exame dos dentes e da gengiva e, se for preciso, radiografias.",
+					},
+					{
+						titulo: "Planejamento",
+						texto:
+							"O que precisa ser feito e em que ordem. Você recebe o plano e o termo de consentimento para ler com calma.",
+					},
+					{ titulo: "Tratamento", texto: "Com anestesia local, quando o procedimento pede." },
+					{ titulo: "Acompanhamento", texto: "Revisões periódicas e orientação de limpeza em casa." },
+				],
+				cuidados: [
+					"Depois da limpeza ou da restauração, o dente pode ficar sensível por um tempo. A restauração pode soltar, quebrar ou manchar e, com o tempo, precisa de reparo ou troca. Se a cárie for funda, o dente pode precisar de tratamento de canal.",
+					"O tratamento de canal pode causar dor nos primeiros dias. Ele pode não resolver a infecção e precisar ser refeito, ou o dente pode ter de ser extraído. O dente tratado fica mais frágil e pode precisar de uma coroa.",
+					"A extração é uma cirurgia: pode haver dor, inchaço, sangramento, infecção, dificuldade para abrir a boca e cicatrização demorada. No siso de baixo, há risco de dormência no lábio, no queixo ou na língua, que pode ser passageira ou permanente. Nos dentes de trás, em cima, pode abrir uma passagem para o seio da face.",
+					"Na avaliação, conte todos os remédios que você usa, porque alguns mudam o risco da cirurgia. Os riscos do seu caso são explicados ali e no termo de consentimento.",
+				],
+			},
 		},
 	] satisfies Tratamento[] as Tratamento[],
 } as const;

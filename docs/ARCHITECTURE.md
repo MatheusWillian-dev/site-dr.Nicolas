@@ -56,7 +56,7 @@ Previsto para as próximas fases, só quando for preciso:
 - O botão do WhatsApp aceita o toque desde o primeiro quadro, mesmo enquanto entra com a abertura do hero (decisão 12).
 - Não existe tela de carregamento (decisão 12).
 - Nenhum texto do site fica dentro de componente: ele vem de `src/content/` ou de `src/data/`.
-- Os cartões de tratamento e as Dúvidas abrem no lugar, com `<details>` (decisão 24), sem JavaScript. Nas Dúvidas, abrir uma pergunta fecha a outra (`name` no `<details>`).
+- Todos os cartões de tratamento e as Dúvidas abrem no lugar, com `<details>` (decisão 24), sem JavaScript. Nas Dúvidas, abrir uma pergunta fecha a outra (`name` no `<details>`).
 - `src/scripts/tratamentos.ts` só melhora os cartões: no carrossel, traz para a tela o cartão com o foco do teclado ou recém-aberto; em qualquer tamanho, o botão tocado fica na mesma altura quando o cartão abre ou fecha.
 - Toda página usa o layout base, que garante o `noindex` e a identificação do profissional.
 
@@ -78,7 +78,7 @@ Um teste e2e também barra JavaScript inicial a partir de 20 KB sem compressão.
 Medição: build de produção, 3 rodadas, vale a mediana. Perfis de celular (4G lento, CPU 4×) e de desktop. Cada medição fica registrada com data, máquina e condições. Quem mede é `npm run test:desempenho`, sobre `dist/`, e o CI repete a cada envio (seção 8).
 
 - **SEO:** com o site fechado, o `noindex` derruba essa nota de propósito. O script tira da conta só a checagem `is-crawlable`, a única que ele afeta: a nota é a de um build indexável, sem que exista um.
-- **INP:** o Lighthouse não o mede ao abrir a página. O script toca no menu, num cartão e numa pergunta, com a CPU freada até a velocidade de um celular médio. A freada dá picos ao acaso, de até 456 ms, em toques diferentes a cada rodada; sem ela, o pior toque isolado levou 96 ms. Por isso vale a mediana de cada toque em 5 rodadas, e o INP é o pior deles. O teste em celular real é da fase 7.
+- **INP:** o Lighthouse não o mede ao abrir a página. O script toca no menu, num cartão e numa pergunta, com a CPU freada até a velocidade de um celular médio. A freada dá picos ao acaso, de até 456 ms, em toques diferentes a cada rodada; sem ela, o pior toque isolado levou 96 ms. Por isso vale a mediana de cada toque em 5 rodadas, e o INP é o pior deles. O teste em celular real é manual (`docs/TESTE-CELULAR.md`).
 - **Local e CI:** a prévia local serve sem compressão, então os tempos de carregamento reais tendem a ser menores.
 
 Antes e depois da fase 6, com o mesmo script, em 22/12/2026. "Antes" é o commit `763fd1c`, o fim da fase 5. Condições: Windows 11, 12 núcleos, índice de velocidade 745 e 741, Node 26.13.0, Chromium 160.
@@ -132,7 +132,7 @@ O axe roda com o movimento ligado, depois de a abertura do hero terminar.
 
 `tests/e2e/seguranca.spec.ts` usa cada página como um visitante e confere que ela não gera erro, cookie, armazenamento no navegador nem pedido a outro domínio, e que a CSP barra um script que não é do site.
 
-O motor do Safari (WebKit), com o perfil de um iPhone, roda só no CI. No Windows com o Smart App Control ligado ele não abre, porque o Playwright o distribui sem assinatura: não desligue essa proteção por causa do teste. Em Mac ou Linux, `WEBKIT=1` liga o projeto também na sua máquina. Ele não substitui o teste num iPhone de verdade (fase 7).
+O motor do Safari (WebKit), com o perfil de um iPhone, roda só no CI. No Windows com o Smart App Control ligado ele não abre, porque o Playwright o distribui sem assinatura: não desligue essa proteção por causa do teste. Em Mac ou Linux, `WEBKIT=1` liga o projeto também na sua máquina. Ele não substitui o teste num iPhone de verdade (`docs/TESTE-CELULAR.md`).
 
 `npm run test:desempenho` fica fora do `verify`, porque outros testes ao lado mudariam os tempos. Rode com o computador livre.
 

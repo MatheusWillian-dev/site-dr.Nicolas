@@ -21,6 +21,8 @@ export const navegacao: ItemNavegacao[] = [
 
 export const cabecalho = {
 	subtitulo: "Odontologia",
+	/** Nome da navegação, só para leitor de tela. */
+	rotuloNavegacao: "Menu principal",
 	abrirMenu: "Abrir menu",
 	rotuloMenu: "Menu",
 	fecharMenu: "Fechar",
@@ -54,6 +56,7 @@ export const botaoWhatsApp = {
 	destinoOculto: "pelo WhatsApp",
 } as const;
 
+/** PENDENTE — validação Dr. Nicolas: "Fale com o Dr. Nicolas", se for outra pessoa que responde o WhatsApp. */
 export const barraContato = {
 	texto: "Fale com o Dr. Nicolas",
 	botao: "Agendar avaliação",
@@ -95,7 +98,8 @@ export const consulta = {
 		},
 		{
 			titulo: "Início com seu consentimento",
-			texto: "O tratamento começa depois que você lê e assina o termo de consentimento.",
+			texto:
+				"O tratamento começa depois que você lê e assina o termo de consentimento. Pode ser em outro dia.",
 		},
 	],
 } as const;
@@ -109,12 +113,13 @@ export type Pergunta = {
 
 /**
  * PENDENTE — validação Dr. Nicolas: perguntas e respostas. A do WhatsApp só fala em agendar, até ele dizer se também
- * orienta pacientes por lá, o que pede termo de consentimento (docs/PENDENCIAS.md §3).
+ * orienta pacientes por lá, o que pede termo de consentimento (docs/PENDENCIAS.md §3). Pelo mesmo motivo, a
+ * introdução não convida a perguntar pelo WhatsApp, como fazia o design.
  * Ficam de fora: "O site informa valores?" (Ponto #13 do plano) e, até ele informar, convênios e duração da avaliação.
  */
 export const duvidas: { titulo: string; introducao: string; perguntas: Pergunta[] } = {
 	titulo: "Dúvidas frequentes",
-	introducao: "Não encontrou sua pergunta? Fale com o Dr. Nicolas pelo WhatsApp.",
+	introducao: "Não encontrou sua pergunta? Traga para a avaliação.",
 	perguntas: [
 		{
 			pergunta: "Posso tirar dúvidas sobre meu caso pelo WhatsApp?",
@@ -128,14 +133,15 @@ export const duvidas: { titulo: string; introducao: string; perguntas: Pergunta[
 		{
 			pergunta: "Como meus dados são usados?",
 			resposta:
-				"Para agendar e para o prontuário, que a lei obriga a guardar. Nada é vendido ou usado em anúncios. Detalhes na",
+				"Para responder, agendar e, se houver atendimento, para o prontuário, que a lei obriga a guardar. O Dr. não vende seus dados nem os usa em anúncios. Detalhes na",
 			link: { rotulo: "Política de privacidade", href: "/privacidade/" },
 		},
 	],
 };
 
 /**
- * PENDENTE — validação Dr. Nicolas: horários, e o que eles querem dizer (atendimento ou resposta no WhatsApp).
+ * PENDENTE — validação Dr. Nicolas: horários, o que eles querem dizer (atendimento ou resposta no WhatsApp) e o
+ * título, se for outra pessoa que responde.
  * Ficam de fora: o telefone e o botão "Ligar" (decisão 20) e a "Urgência 24 horas", que só entra se ele confirmar.
  */
 export const contato = {

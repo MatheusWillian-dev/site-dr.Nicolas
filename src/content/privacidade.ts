@@ -1,9 +1,10 @@
 // Política de privacidade (LGPD, art. 9º). Itens obrigatórios: docs/COMPLIANCE.md §7.3.
-// A IA redige e um advogado revisa (#15). Os artigos citados foram conferidos no Planalto em 22/12/2026; a
-// Res. CD/ANPD 19/2024, só em fontes secundárias.
+// A IA redige e um advogado revisa (#15). Os artigos citados foram conferidos no Planalto em 22 e 23/12/2026; as
+// Res. CD/ANPD 19/2024 e 32/2026, na tradução oficial da ANPD para o inglês; os países, nas páginas da Cloudflare e
+// do WhatsApp (docs/COMPLIANCE.md §9).
 // PENDENTE — validação Dr. Nicolas: política inteira, depois da revisão do advogado. O que falta saber está entre
-// colchetes, o que também barra o modo release: prazo das conversas (Dr., #30), prazo dos registros de acesso
-// (contrato da Cloudflare, fase 8) e mecanismo da transferência internacional (advogado).
+// colchetes, o que também barra o modo release: outros destinatários e prazo das conversas (Dr.), prazo dos registros
+// de acesso (a Cloudflare não publica um número) e mecanismo da transferência internacional (advogado).
 import { whatsapp } from "../data/contato";
 import { profissional } from "../data/profissional";
 
@@ -21,7 +22,7 @@ export type SecaoPolitica = {
 export const privacidade = {
 	titulo: "Política de privacidade",
 	descricao: `Como o site do ${profissional.nome}, ${profissional.profissao.toLowerCase()}, trata dados pessoais, conforme a LGPD.`,
-	versao: "Versão de 22 de dezembro de 2026.",
+	versao: "Versão de 23 de dezembro de 2026.",
 	introducao: `Esta política explica que dados pessoais o site do ${profissional.nome} trata, para quê, com quem eles são compartilhados e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).`,
 	botao: "Falar com o Dr. Nicolas",
 	secoes: [
@@ -46,8 +47,8 @@ export const privacidade = {
 			id: "whatsapp",
 			titulo: "Quando você toca no botão do WhatsApp",
 			paragrafos: [
-				`O botão só abre o WhatsApp com a mensagem “${whatsapp.mensagem}”. Nenhum dado seu passa pelo site.`,
-				"Na conversa, o Dr. recebe o que você enviar: em geral nome, telefone e, às vezes, informações de saúde. Elas servem para responder, agendar e, se houver atendimento, para o prontuário.",
+				`O botão só abre o WhatsApp com a mensagem “${whatsapp.mensagem}” Nenhum dado seu passa pelo site.`,
+				"Na conversa, o Dr. recebe o que você enviar: em geral nome, telefone e, às vezes, informações de saúde, como fotos e exames. Os dados servem para responder, agendar e, se houver atendimento, para o prontuário.",
 				"As bases legais são os procedimentos preliminares a um contrato, a seu pedido, para o agendamento (art. 7º, V); a tutela da saúde, para o atendimento (art. 11, II, “f”); e a obrigação legal, para guardar o prontuário (art. 11, II, “a”).",
 			],
 		},
@@ -55,14 +56,16 @@ export const privacidade = {
 			id: "compartilhamento",
 			titulo: "Com quem os dados são compartilhados",
 			paragrafos: [
-				"Os dados do acesso ao site passam pela Cloudflare, que o hospeda. Os da conversa passam pela Meta, dona do WhatsApp. O Dr. não vende dados e não os usa em anúncios.",
+				"Os dados do acesso ao site ficam com a Cloudflare, que o hospeda. Os da conversa passam pelo WhatsApp, da empresa WhatsApp LLC, do grupo Meta. Também recebem dados de pacientes: [OUTROS DESTINATÁRIOS].",
+				"O Dr. não vende dados e não os usa em anúncios.",
 			],
 		},
 		{
 			id: "transferencia",
 			titulo: "Transferência para outros países",
 			paragrafos: [
-				"A Cloudflare e a Meta podem tratar dados fora do Brasil. A lei só permite essa transferência em casos definidos (LGPD, art. 33, e Resolução CD/ANPD nº 19/2024): [MECANISMO E PAÍSES].",
+				"A Cloudflare guarda os registros de acesso em centros de dados nos Estados Unidos e na Europa, para manter o site no ar e protegido. O WhatsApp trata os dados da conversa nos Estados Unidos e em outros países, para entregar as mensagens.",
+				"A lei só permite essa transferência em casos definidos (LGPD, art. 33, e Resolução CD/ANPD nº 19/2024). Para a União Europeia, a Islândia, o Liechtenstein e a Noruega, a ANPD já reconheceu que a proteção é adequada (Resolução CD/ANPD nº 32/2026). Para os Estados Unidos e os outros países, a transferência se apoia em: [MECANISMO].",
 			],
 		},
 		{
@@ -71,7 +74,7 @@ export const privacidade = {
 			paragrafos: [
 				"Os registros de acesso ficam com a Cloudflare por [PRAZO DOS REGISTROS DE ACESSO].",
 				"As informações de saúde que entram no atendimento vão para o prontuário, que a lei manda guardar por pelo menos 20 anos depois do último registro (Lei 13.787/2018).",
-				"As conversas no WhatsApp, virem atendimento ou não, ficam guardadas por [PRAZO DE GUARDA] e depois são apagadas.",
+				"As conversas no WhatsApp, com as fotos e os exames enviados, ficam guardadas por [PRAZO DE GUARDA], virem atendimento ou não, e depois são apagadas.",
 			],
 		},
 		{
@@ -91,7 +94,7 @@ export const privacidade = {
 			],
 			fechamento: [
 				"Peça pelo WhatsApp, sem custo. A confirmação simples é imediata, e a declaração completa vem em até 15 dias (art. 19). Os outros pedidos são atendidos de imediato; se não for possível, o Dr. responde com o motivo (art. 18, § 4º). Alguns dados não podem ser apagados enquanto a lei exigir a guarda, como o prontuário.",
-				"Você também pode reclamar à Agência Nacional de Proteção de Dados (ANPD).",
+				"Você também pode reclamar à Agência Nacional de Proteção de Dados (ANPD) ou a um órgão de defesa do consumidor (art. 18, §§ 1º e 8º).",
 			],
 			comBotao: true,
 		},

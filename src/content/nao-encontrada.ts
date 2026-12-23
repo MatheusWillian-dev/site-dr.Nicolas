@@ -1,4 +1,5 @@
 // Página 404: endereço que não existe.
+// PENDENTE — validação Dr. Nicolas: texto.
 
 export const naoEncontrada = {
 	titulo: "Página não encontrada",

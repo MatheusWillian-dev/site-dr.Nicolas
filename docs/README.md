@@ -9,10 +9,11 @@ Cada regra tem uma única fonte, indicada na tabela abaixo. Se dois documentos s
 | [`../README.md`](../README.md)                                                         | Comandos do projeto                                                                            |
 | [`AI_RULES.md`](AI_RULES.md)                                                           | Regras universais de governança para IA (v1.0 do dono; só a formatação foi corrigida)          |
 | [`DECISOES.md`](DECISOES.md)                                                           | Decisões em vigor do dono e do Dr.                                                             |
-| [`PENDENCIAS.md`](PENDENCIAS.md)                                                       | Roteiro, fase atual, perguntas para o Dr. e validações externas                                |
+| [`PENDENCIAS.md`](PENDENCIAS.md)                                                       | Roteiro, fase atual, perguntas para o Dr., validações externas e aprovações escritas           |
 | [`COMPLIANCE.md`](COMPLIANCE.md)                                                       | Regras de conteúdo: CFO/CRO e LGPD                                                             |
 | [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)                                                 | Cores, contraste, fontes, formas e movimento                                                   |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md)                                                   | Stack, estrutura, orçamentos, segurança, testes e publicação                                   |
+| [`TESTE-CELULAR.md`](TESTE-CELULAR.md)                                                 | Roteiro do teste no celular de verdade e com leitor de tela, com os resultados                 |
 | [`../src/data/profissional.ts`](../src/data/profissional.ts)                           | Nome, profissão e CRO do Dr.; `indexavel`, que liga o `noindex`                                |
 | [`../tests/compliance/regras.ts`](../tests/compliance/regras.ts)                       | Termos vetados que o teste barra                                                               |
 | [`../.claude/settings.json`](../.claude/settings.json)                                 | Permissões do Claude Code, aplicadas pela ferramenta                                           |

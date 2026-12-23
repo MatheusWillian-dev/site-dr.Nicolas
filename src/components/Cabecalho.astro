@@ -23,7 +23,7 @@ const links = navegacao.map((item) => ({ ...item, href: `${prefixo}${item.href}`
 		<span class="text-[0.8125rem] leading-tight text-texto-claro">{cabecalho.subtitulo}</span>
 	</a>
 
-	<nav aria-label="Menu principal" class="hidden items-center gap-1 lg:flex">
+	<nav aria-label={cabecalho.rotuloNavegacao} class="hidden items-center gap-1 lg:flex">
 		{
 			links.map((item) => (
 				<a href={item.href} class="flex min-h-11 items-center px-3.5 font-medium text-base no-underline">
@@ -61,7 +61,7 @@ const links = navegacao.map((item) => ({ ...item, href: `${prefixo}${item.href}`
 	<dialog id="menu" closedby="any" aria-label={cabecalho.rotuloMenu} class="folha fundo-claro">
 		<div class="flex flex-col gap-0.5 px-3.5 pt-2.5 pb-3.5">
 			<div aria-hidden="true" class="mb-1.5 h-1 w-9 self-center rounded-full bg-borda"></div>
-			<nav aria-label="Menu principal">
+			<nav aria-label={cabecalho.rotuloNavegacao}>
 				<ul class="flex flex-col">
 					{
 						links.map((item) => (

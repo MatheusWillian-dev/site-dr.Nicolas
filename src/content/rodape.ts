@@ -2,6 +2,7 @@
 // O design também tinha "Termos de uso", que não existe, e o e-mail do encarregado, que fica de fora enquanto o
 // canal do titular for o WhatsApp (docs/COMPLIANCE.md §7.3 e §7.4).
 
+// PENDENTE — validação Dr. Nicolas: textos do rodapé.
 export const rodape = {
 	subtitulo: "Odontologia",
 	rotuloNavegacao: "Privacidade",
