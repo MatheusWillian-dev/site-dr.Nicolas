@@ -102,9 +102,9 @@
 }
 
 /* Movimento (§6). Toda animação fica dentro de `no-preference`: com "reduzir movimento", nada se mexe. */
-/* Links internos: a página desliza até a seção (decisão 27). */
+/* Links internos: a página desliza até a seção. Quem põe a classe é src/scripts/rolagem.ts (decisão 27). */
 @media (prefers-reduced-motion: no-preference) {
-	html {
+	html.desliza {
 		scroll-behavior: smooth;
 	}
 }

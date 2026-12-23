@@ -254,6 +254,14 @@ test.describe("rolagem dos links internos", () => {
 		expect((await posicoesAteParar(page, doMenu, "#consulta")).length).toBeGreaterThan(3);
 	});
 
+	test("só o toque no link desliza: o foco do teclado e os cartões rolam direto", async ({ page }) => {
+		await page.goto("/");
+		const pagina = page.locator("html");
+		await expect(pagina).toHaveCSS("scroll-behavior", "auto");
+		await page.locator("#topo").getByRole("link", { name: hero.botaoSecundario }).click();
+		await expect(pagina).toHaveCSS("scroll-behavior", "auto");
+	});
+
 	test('com "reduzir movimento", a página vai direto', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/");
