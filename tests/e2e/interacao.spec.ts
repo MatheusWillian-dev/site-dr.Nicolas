@@ -1,6 +1,6 @@
 // Interatividade (fase 4): menu em folha, barra fixa de contato, abertura do hero e orçamento de JavaScript.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { barraContato, hero, navegacao } from "../../src/content/inicio";
 import { linkWhatsApp } from "../../src/data/contato";
 
@@ -216,6 +216,49 @@ test.describe("abertura do hero", () => {
 		for (const bloco of await page.locator("#topo [data-subir]").all()) {
 			await expect(bloco).toHaveCSS("opacity", "1");
 		}
+	});
+});
+
+test.describe("rolagem dos links internos", () => {
+	/** Toca no link e devolve as posições por onde a página passou até parar na seção. */
+	async function posicoesAteParar(page: Page, link: Locator, secao: string): Promise<number[]> {
+		// O Playwright rola até o link antes de tocar nele. Feito aqui, isso não entra na contagem.
+		await link.scrollIntoViewIfNeeded();
+		await page.evaluate(
+			() => new Promise((pronto) => requestAnimationFrame(() => requestAnimationFrame(pronto))),
+		);
+		await page.evaluate(() => {
+			const posicoes: number[] = [];
+			Object.assign(window, { posicoes });
+			addEventListener("scroll", () => posicoes.push(Math.round(scrollY)));
+		});
+		await link.click();
+		await expect
+			.poll(() =>
+				page
+					.locator(secao)
+					.evaluate((elemento) => Math.abs(Math.round(elemento.getBoundingClientRect().top))),
+			)
+			.toBeLessThanOrEqual(1);
+		return page.evaluate(() => [...new Set((window as unknown as { posicoes: number[] }).posicoes)]);
+	}
+
+	test("a página desliza até a seção, pelo hero e pelo menu", async ({ page }, testInfo) => {
+		await page.goto("/");
+		const doHero = page.locator("#topo").getByRole("link", { name: hero.botaoSecundario });
+		expect((await posicoesAteParar(page, doHero, "#tratamentos")).length).toBeGreaterThan(3);
+
+		await page.goto("/");
+		if (testInfo.project.name !== DESKTOP) await page.getByRole("button", { name: "Abrir menu" }).click();
+		const doMenu = page.locator('a[href="#consulta"]:visible');
+		expect((await posicoesAteParar(page, doMenu, "#consulta")).length).toBeGreaterThan(3);
+	});
+
+	test('com "reduzir movimento", a página vai direto', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto("/");
+		const doHero = page.locator("#topo").getByRole("link", { name: hero.botaoSecundario });
+		expect((await posicoesAteParar(page, doHero, "#tratamentos")).length).toBe(1);
 	});
 });
 

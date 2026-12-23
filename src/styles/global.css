@@ -102,6 +102,13 @@
 }
 
 /* Movimento (§6). Toda animação fica dentro de `no-preference`: com "reduzir movimento", nada se mexe. */
+/* Links internos: a página desliza até a seção (decisão 27). */
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
 @keyframes subir {
 	from {
 		opacity: 0;
