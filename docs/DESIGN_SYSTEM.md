@@ -110,4 +110,4 @@ Tudo é desenhado e aprovado primeiro em 360 × 800 px.
 
 Na fase 5 (22/12/2026) entraram o acordeão, o carrossel, a barra de progresso e o hover dos cartões. A revelação ao rolar e a linha da jornada animada ficaram de fora: a linha aparece parada.
 
-No celular, a foto do selo tem 144 px.
+No celular, a foto do selo tem 144 px. Com menos de 740 px de altura visível, tem 112 px (decisão 25).

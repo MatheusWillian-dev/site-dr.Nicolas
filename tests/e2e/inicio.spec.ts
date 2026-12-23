@@ -33,3 +33,35 @@ test.describe("página inicial", () => {
 		expect(resultado.violations).toEqual([]);
 	});
 });
+
+test.describe("selo do hero no celular", () => {
+	// O tamanho da foto e o botão inteiro valem no celular; nos outros projetos a tela é maior de propósito.
+	test.beforeEach(() => {
+		test.skip(!test.info().project.name.startsWith("celular"), "só no celular");
+	});
+
+	for (const [aparelho, width, height] of [
+		["iPhone 15", 393, 659],
+		["iPhone SE", 375, 667],
+	] as const) {
+		test(`em tela baixa (${aparelho}), a foto diminui e o botão do WhatsApp aparece inteiro`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height });
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto("/");
+			await page.evaluate(() => document.fonts.ready);
+			const foto = await page.locator("#topo .foto-pendente").boundingBox();
+			const botao = await page.locator("[data-botoes-hero] a").first().boundingBox();
+			expect(Math.round(foto?.width ?? 0)).toBe(112);
+			expect((botao?.y ?? height) + (botao?.height ?? 0)).toBeLessThanOrEqual(height);
+		});
+	}
+
+	test("em tela alta, a foto continua com 144 px", async ({ page }) => {
+		await page.setViewportSize({ width: 393, height: 800 });
+		await page.goto("/");
+		const foto = await page.locator("#topo .foto-pendente").boundingBox();
+		expect(Math.round(foto?.width ?? 0)).toBe(144);
+	});
+});

@@ -11,7 +11,8 @@ import BotaoWhatsApp from "./BotaoWhatsApp.astro";
 	id="topo"
 	class="mx-auto flex max-w-conteudo flex-col gap-6 px-5 pt-1 pb-11 lg:flex-row-reverse lg:items-center lg:gap-14 lg:pt-8 lg:pb-22"
 >
-	<figure data-subir class="subir mx-auto flex w-full max-w-[350px] flex-col items-center lg:max-w-[500px] lg:flex-1">
+	{/* Em celular de tela baixa o selo encolhe, para o botão do WhatsApp caber inteiro na primeira tela. */}
+	<figure data-subir class="subir mx-auto flex w-full max-w-[350px] flex-col items-center max-lg:[@media(height<740px)]:max-w-[272px] lg:max-w-[500px] lg:flex-1">
 		<svg viewBox="0 0 350 180" aria-hidden="true" focusable="false" class="block h-auto w-full overflow-visible">
 			<path
 				class="arco text-destaque"
